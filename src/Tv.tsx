@@ -3,7 +3,7 @@ let show:Show|null=null;
 /** Hämtar bakgrunderna i lugn takt medan alla ansluter, så att inga spel startar med tom bakgrund. */
 function preloadArt(){setTimeout(()=>{const u=new Set<string>();try{for(const ss of Array.from(document.styleSheets))for(const r of Array.from(ss.cssRules)){const m=r.cssText.match(/url\("?(\/art\/[^")]+)/);if(m)u.add(m[1])}}catch{}const l=[...u];const go=()=>{const n=l.pop();if(!n)return;const i=new Image();i.onload=i.onerror=()=>setTimeout(go,250);i.src=n};go()},7000)}
 const useV=(s:Show)=>useSyncExternalStore(s.sub,()=>s.ver);
-const MARK:Record<string,string>={duck:'.duck',bombart:'.bombart',sea:'.sea',stg:'.stg',eq:'.eq',songrev:'.songrev',rope:'.rope',hunt:'.hunt',simon:'.simon',lat:'.lat',kod:'.kod',many:'.res .rows>:nth-child(5)',dopt:'.stg .disc~.tvopts'};
+const MARK:Record<string,string>={sh:'.sh',duck:'.duck',bombart:'.bombart',sea:'.sea',stg:'.stg',eq:'.eq',songrev:'.songrev',rope:'.rope',hunt:'.hunt',simon:'.simon',lat:'.lat',kod:'.kod',many:'.res .rows>:nth-child(5)',dopt:'.stg .disc~.tvopts'};
 /** Sätter klasser på tv-ytan efter vad som visas. Ersätter :has(), som saknas i äldre tv-webbläsare och är dyrt. */
 function useMarks(){const r=React.useRef<HTMLDivElement>(null);const run=()=>{const e=r.current;if(!e)return;for(const k in MARK)e.classList.toggle('h-'+k,!!e.querySelector(MARK[k]))};useLayoutEffect(run);useEffect(()=>{const i=setInterval(run,700);return()=>clearInterval(i)},[]);return r}
 export function Tv(){const[on,set]=useState(false);const s=useMemo(()=>show||=new Show(),[]);useV(s);useFit();const tvr=useMarks();

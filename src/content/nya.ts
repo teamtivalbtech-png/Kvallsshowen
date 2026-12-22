@@ -213,5 +213,3 @@ går fri, men juryn håller ögonen öppna
 bjuds in till Nyhetsmorgon
 kramar sin försvarsadvokat, som är en krukväxt`);
 
-// — Djurracet —
-export const DJUR=[{e:'🐌',n:'Snigeln Sonja'},{e:'🐢',n:'Paddan Pelle'},{e:'🦔',n:'Igelkotten Inga'},{e:'🐖',n:'Grisen Greger'},{e:'🐓',n:'Tuppen Ture'},{e:'🐑',n:'Fåret Fia'},{e:'🦆',n:'Ankan Anders'},{e:'🐇',n:'Kaninen Karin'},{e:'🐕',n:'Hunden Hugo'},{e:'🐈',n:'Katten Kerstin'},{e:'🦘',n:'Kängurun Kent'},{e:'🐘',n:'Elefanten Elsa'},{e:'🦀',n:'Krabban Krister'},{e:'🐧',n:'Pingvinen Pia'},{e:'🦙',n:'Laman Lasse'},{e:'🐐',n:'Geten Gunilla'}];

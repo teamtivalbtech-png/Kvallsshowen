@@ -106,7 +106,7 @@ function HotTv({g,show}:any){const[,f]=React.useState(0);React.useEffect(()=>{co
 export const PARTYG=[
 {id:'hot',title:'Pass the Bomb',tag:'Släng den vidare',how:'Svara rätt så flyger bomben vidare. Ingen vet när den smäller, och den som håller i den då sprängs.',cat:'Party',icon:'🧨',min:3,mins:5,make:(a:any)=>new Hot(a),Tv:HotTv},
 {id:'rather',title:'Would You Rather',tag:'Vad väljer flest?',how:'Välj själv, gissa sedan vad flest väljer. Den som är ensam om sitt val blir uthängd.',cat:'Party',icon:'🤔',mins:4,make:(a:any)=>new Rather(a),Tv:RatherTv},
-{id:'feud',title:'Family Feud',tag:'100 påhittade svenskar',how:'Sixten har frågat 100 påhittade svenskar. Välj tre svar. Ju högre på listan, desto fler poäng.',cat:'Party',icon:'📋',mins:5,make:(a:any)=>new Feud(a),Tv:FeudTv},
+{id:'feud',title:'Family Feud',tag:'100 påhittade svenskar',how:'Sixten har frågat 100 påhittade svenskar. Välj tre svar. Ju högre på listan, desto fler poäng.',cat:'Tv-program',icon:'📋',mins:5,make:(a:any)=>new Feud(a),Tv:FeudTv},
 {id:'news',title:'Falska nyheten',tag:'Två sanna, en påhittad',how:'Två rubriker är sanna, en är påhittad. Hitta den falska.',cat:'Quiz',icon:'🗞️',mins:4,make:(a:any)=>new News(a),Tv:NewsTv},
 {id:'one',title:'En mening',tag:'Filmen på en rad',how:'Sixten berättar en film eller serie på en enda mening. Vilken är det?',cat:'Quiz',icon:'🍿',mins:3,make:(a:any)=>new One(a),Tv:OneTv},
 {id:'ends',title:'Hur slutar det?',tag:'Kända slut',how:'Vi nämner en film eller serie. Vilket slut är det rätta?',cat:'Quiz',icon:'🎞️',mins:4,make:(a:any)=>new Ends(a),Tv:EndsTv},

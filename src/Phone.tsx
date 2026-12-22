@@ -1,4 +1,4 @@
-import {rs} from './rand';import {GeoPick} from './ui/map';import {MafPhone} from './ui/maf';import {LatSet,LatTurn,LatChal,LatType,LatYear,MimeSet} from './ui/lat';import {SongPick} from './ui/songpick';import {Flap,Hold,Steer,Forma,Emojis,Tal,Panna,PusselP,Upload,Satsa} from './ui/nya';import {KodP,WaveP,ViskDesc} from './ui/classics';import React,{useEffect,useMemo,useRef,useState} from 'react';import {openPipe,wake,LOCAL} from './net';import {recordPcm,buzz,keepAwake,askMotion,tilt,motion,getCam,getMic,micCtx,stopCam,pitch,isIOS} from './devices';import {Aim} from './ui/aim';import {Guard} from './ui/guard';
+import {rs} from './rand';import {GeoPick} from './ui/map';import {MafPhone} from './ui/maf';import {LatSet,LatTurn,LatChal,LatType,LatYear,MimeSet} from './ui/lat';import {SongPick} from './ui/songpick';import {Flap,Forma,Emojis,Tal,Panna,PusselP,Upload} from './ui/nya';import {Jbord,Snurr,Boks,Lador,Budet,Broms,Resmal,Golvq} from './ui/shower';import {KodP,WaveP,ViskDesc} from './ui/classics';import React,{useEffect,useMemo,useRef,useState} from 'react';import {openPipe,wake,LOCAL} from './net';import {recordPcm,buzz,keepAwake,askMotion,tilt,motion,getCam,getMic,micCtx,stopCam,pitch,isIOS} from './devices';import {Aim} from './ui/aim';import {Guard} from './ui/guard';
 const AV='🦊 🐸 🦉 🐙 🦄 🐯 🐼 🐵 🦁 🐧 🦖 🐢 🦩 🐝 👽 🤖 👻 🌶️ 🍕 🍷'.split(' ');
 let inId=Date.now()%1e6;
 // Spellistan drar med allt innehåll, så den hämtas bara när den behövs (spelvalet).
@@ -130,18 +130,23 @@ const WID:any={
  lattype:(p:any)=><LatType {...p} send={send}/>,
  latchal:(p:any)=><LatChal {...p} send={send}/>,
  flap:(p:any)=><Flap {...p} link={L}/>,
- hold:(p:any)=><Hold {...p} link={L}/>,
- steer:(p:any)=><Steer {...p} link={L}/>,
  forma:(p:any)=><Forma {...p} send={send} link={L}/>,
  emojis:(p:any)=><Emojis {...p} send={send} link={L}/>,
  tal:(p:any)=><Tal {...p} send={send}/>,
  panna:(p:any)=><Panna {...p} link={L}/>,
  pussel:(p:any)=><PusselP {...p} link={L}/>,
  upload:()=><Upload send={send}/>,
- satsa:(p:any)=><Satsa {...p} send={send}/>,
+ jbord:(p:any)=><Jbord {...p} send={send}/>,
+ snurr:(p:any)=><Snurr {...p} send={send}/>,
+ boks:(p:any)=><Boks {...p} send={send}/>,
+ lador:(p:any)=><Lador {...p} send={send}/>,
+ budet:(p:any)=><Budet {...p} send={send}/>,
+ broms:(p:any)=><Broms {...p} send={send}/>,
+ resmal:(p:any)=><Resmal {...p} send={send}/>,
+ golvq:(p:any)=><Golvq {...p} send={send}/>,
  aim:(p:any)=><Aim {...p} link={L()} rate={p.rate}/>,
 };
-const NEED:any={tilt:'rörelse',shake:'rörelse',camera:'kamera',aim:'kamera',mic:'mikrofon'};const GROUPS=['Quiz','Musik','Bild','Party','Action','Strategi'];const GROUP=(g:any)=>(({Kunskap:'Quiz',Klassiker:'Quiz',Socialt:'Party',Kamera:'Party',Final:'Party',Tajming:'Action',Samarbete:'Strategi'}as any)[g.cat]||g.cat);
+const NEED:any={tilt:'rörelse',shake:'rörelse',camera:'kamera',aim:'kamera',mic:'mikrofon'};const GROUPS=['Tv-program','Quiz','Musik','Bild','Party','Action','Strategi'];const GROUP=(g:any)=>(({Kunskap:'Quiz',Klassiker:'Quiz',Socialt:'Party',Kamera:'Party',Final:'Party',Tajming:'Action',Samarbete:'Strategi'}as any)[g.cat]||g.cat);
 function phoneBoom(){try{const A=(window as any).__sc||=new (window.AudioContext||(window as any).webkitAudioContext)();A.resume();const t=A.currentTime,g=A.createGain();g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+1.6);g.connect(A.destination);const o=A.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(32,t+1.2);o.connect(g);o.start(t);o.stop(t+1.7);const n=A.sampleRate*1.2|0,b=A.createBuffer(1,n,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=A.createBufferSource();s.buffer=b;s.connect(g);s.start(t)}catch{}}
 if(typeof window!=='undefined')window.addEventListener('pointerdown',()=>{try{const A=(window as any).__sc||=new (window.AudioContext||(window as any).webkitAudioContext)();A.resume()}catch{}},{passive:true});
 function LongExit({step,long,intro}:any){const v_end=long?'lobby':'skip';const[a,set]=useState(false);useEffect(()=>{if(!a)return;const t=setTimeout(()=>set(false),4000);return()=>clearTimeout(t)},[a]);return <footer className={"vipbar"+(step?"":" one")}><button className="pz" aria-label="Pausa spelet" onClick={()=>L().input({vip:'pause'})}>Paus</button>{step&&<button onClick={()=>L().input({vip:'step'})}>{intro?'Starta spelet ⏭':'Nästa steg ⏭'}</button>}{a?<button className="bad" onClick={()=>L().input({vip:v_end})}>Ja, avsluta hela spelet</button>:<button onClick={()=>set(true)}>Avsluta spelet</button>}</footer>}

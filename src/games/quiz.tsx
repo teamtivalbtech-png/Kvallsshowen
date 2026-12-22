@@ -67,11 +67,11 @@ const AllInTv=({g,show}:any)=>g.bet?<Stage kicker="Finalen" title="Allt eller in
 export const QUIZG=[
 {id:'fast',title:'Snabbast vinner',tag:'Frågesport där varje sekund kostar',how:'Svara rätt så snabbt du kan. Tio frågor.',cat:'Kunskap',icon:'⚡',mins:5,make:(a:any)=>new Fast(a),Tv:FastTv},
 {id:'nos',title:'Nostalgikampen',tag:'För dig född runt år 2000',how:'Minns du Club Penguin, MSN och High School Musical? Tolv frågor om uppväxten.',cat:'Kunskap',icon:'📼',mins:5,make:(a:any)=>new Nostalgi(a),Tv:FastTv},
-{id:'ladder',title:'Stegen',tag:'Säkra eller satsa vidare',how:'Poängen dubblas för varje steg. Säkra när du vill, men ett fel kostar allt osäkrat.',cat:'Kunskap',icon:'🪜',mins:6,make:(a:any)=>new Ladder(a),Tv:LadderTv},
+{id:'ladder',title:'Stegen',tag:'Säkra eller satsa vidare',how:'Poängen dubblas för varje steg. Säkra när du vill, men ett fel kostar allt osäkrat.',cat:'Tv-program',icon:'🪜',mins:6,make:(a:any)=>new Ladder(a),Tv:LadderTv},
 {id:'timeline',title:'Timeline',tag:'Vad hände först?',how:'Sortera händelserna från äldst till nyast.',cat:'Kunskap',icon:'🕰️',mins:5,make:(a:any)=>new Timeline(a),Tv:TimelineTv},
 {id:'closest',title:'Närmast vinner',tag:'Ingen vet, alla gissar',how:'Skriv en siffra. Närmast får flest poäng.',cat:'Kunskap',icon:'🎯',mins:5,make:(a:any)=>new Num(a),Tv:NumTv},
-{id:'price',title:'Rätt pris',tag:'Närmast utan att gå över',how:'Gissa priset, men går du över får du noll.',cat:'Kunskap',icon:'🏷️',mins:5,make:(a:any)=>new Price(a),Tv:PriceTv},
+{id:'price',title:'Rätt pris',tag:'Närmast utan att gå över',how:'Gissa priset, men går du över får du noll.',cat:'Tv-program',icon:'🏷️',mins:5,make:(a:any)=>new Price(a),Tv:PriceTv},
 {id:'tf',title:'Sant eller falskt',tag:'Satsa på din magkänsla',how:'Satsa hälften eller allt på varje påstående.',cat:'Kunskap',icon:'⚖️',mins:4,make:(a:any)=>new TFG(a),Tv:TFTv},
-{id:'big',title:'Stora frågesporten',tag:'Ni väljer ämnena',how:'Rösta på kategori och svara på tre frågor per kategori.',cat:'Klassiker',icon:'🧠',mins:7,make:(a:any)=>new Big(a),Tv:BigTv},
+{id:'big',title:'Stora frågesporten',tag:'Ni väljer ämnena',how:'Rösta på kategori och svara på tre frågor per kategori.',cat:'Tv-program',icon:'🧠',mins:7,make:(a:any)=>new Big(a),Tv:BigTv},
 {id:'allin',title:'Allt eller inget',tag:'Finalen',how:'Satsa i hemlighet en del av dina poäng på en sista svår fråga.',cat:'Final',icon:'🎲',mins:2,make:(a:any)=>new AllIn(a),Tv:AllInTv},
 ];
