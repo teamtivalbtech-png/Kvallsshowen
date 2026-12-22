@@ -327,7 +327,6 @@ export const XWORDS=`elsparkcykel,kebabpizza,bakfylla,beer pong,dejtingapp,grupp
 export const XSPY=`Ullared,Festival,Tentamen,Krogen,Espresso House,Studentflak,Foodora-cykel,Flygplats,Gym,Tinder-dejt,Bröllop,Afterski,Kryssning,Mallorca,Grönan,Gotland i juli,Eurovision,Taco-fredag,Grillkväll,CSN-möte,Karaokebar,Bastu,Stranden,Biografen,Tvättstugan`.split(',');
 export const XSELFIE=`Din min när Klarna-fakturan kommer|Din bästa TikTok-pose|Se ut som du just vaknat på en bänk|Din min när dejten visar sig vara catfish|Din blick på Espresso House när notan kommer|Din bästa BeReal klockan 03.00|Spela student som inte läst till tentan|Din bästa rödflagg-min|Se ut som en mäklare på Hemnet|Din reaktion på att vakten säger nej|Se ut som din gamla skolfotobild|Din blick när ex:et dyker upp på festen|Din blick efter fyra enheter på förfesten|Din bästa Eurovision-pose`.split('|');
 export const XFIB=L(`Vad heter känslan av att ha glömt något men inte veta vad?|Lethologica
-Vad kallas rädslan för att mobilen tar slut på batteri?|Nomofobi
 Vad heter lukten av gamla böcker på fackspråk?|Bibliosmi
 Vad heter den svenska filmfestivalen i januari?|Göteborgs filmfestival
 Vad kallas rädslan för att hamna utanför en grupp?|Fomo

@@ -247,14 +247,12 @@ Espresso|Sabrina Carpenter|2024`).filter(s=>!/Kajagoogoo|Rolling Stone\b|Hot N C
 const WORDS0=`baksmälla,första dejten,bastu,kräftskiva,flyttkartong,fredagsmys,grillkväll,ex-pojkvän,tinderdejt,skilsmässa,midsommarstång,snapsvisa,tandläkare,körkort,pensionär,gymkort,karaoke,dansgolv,fyllekäk,taxikö,sommarstuga,bilköp,bolån,svärmor,solsemester,hotellfrukost,brandlarm,loppis,Ikea-besök,midlifecrisis,dubbelsäng,hårförlust,vinprovning,polisbil,matlåda,sommarjobb,ölmage,cykelolycka,vattensäng,fågelholk,fotbollshuligan,brandman,gravöl,bröllopstal,tomteskägg,kärleksbrev,simhopp,mössa,robotdammsugare,vinterkräksjuka,kajak,toalettköa,smörgåstårta,älgjakt,påskkärring,lucia,parkeringsbot,afterwork,lönehelg,flygrädsla,trädkoja,fiskekort,hängmatta,snöskottning,glassbil,jordgubbstårta,badbrygga,matlagningskurs,rödvinsfläck,stuprör,sovsäck,ostbricka,tvättstuga,hyresvärd,fönsterputsare`.split(',');
 const FIB0=L(`Vad kallas skräcken för att ha lång ord i munnen?|Hippopotomonstrosesquippedaliofobi
 Vad heter det officiella vetenskapliga namnet på den svenska älgen?|Alces alces
-Vad kallar man en grupp ugglor på engelska?|A parliament
 Vad betyder det grekiska ordet "symposion" ordagrant?|Att dricka tillsammans
 Vad heter den lilla plasthylsan i änden av ett skosnöre?|Aglett
 Vilket svenskt ord har antagits på engelska och betyder rättsombud?|Ombudsman
 Vad heter rädslan för att inte ha mobilen?|Nomofobi
 Vad är "petrikor"?|Lukten efter regn på torr mark
 Vad kallas en tjuv som stjäl från kyrkor?|Kyrkröveri-dömd sacrilegist
-Vad heter det korta rum som finns mellan ögonbrynen?|Glabella
 Vad heter det rosa badmaskineriets uppfinnare? Vad heter personen som håller upp kortet i boxning?|Ring girl
 Vad kallas de små bubblorna i champagne på fransk fackspråk?|Perlage
 Vad kallas skräcken för clowner?|Koulrofobi
@@ -262,7 +260,7 @@ Vad heter den djupaste platsen i världshaven?|Challengerdjupet
 Vad heter den gnistrande lukten i åskväder?|Ozon
 Vad är "tsundoku" på japanska?|Köpa böcker utan att läsa dem
 Vad är "kummerspeck" på tyska?|Hullet man får av tröstätande
-Vad är "drapetomani"?|Att vilja rymma hemifrån
+Vad är "pareidoli"?|Att se ansikten i döda ting
 Vad heter känslan av att gå in i ett rum och glömma varför?|Dörröppningseffekten
 Vad kallas Liechtensteins nationalsång-melodi delvis lånad från?|God Save the King
 Vad är "vinklubb"-ordet för att smaka vin utan att svälja?|Spotta

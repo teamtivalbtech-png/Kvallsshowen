@@ -80,7 +80,6 @@ Vad är Kanadas nationalsport på sommaren?|Lacrosse
 Vad gjorde man ketchup av från början i Asien?|Fisk
 Vad är det enda en koala äter nästan jämt?|Eukalyptusblad
 Vilken färg har en isbjörns hud under pälsen?|Svart
-Vad heter rädslan för långa ord, på skämt?|Hippopotomonstrosesquippedaliofobi
 Vad brukar uttrar göra när de sover i vattnet?|Hålla varandra i tassarna
 Vilket ämne gör bananer väldigt svagt radioaktiva?|Kalium
 Vad använde man urin till i antikens Rom?|Tvättade kläder
