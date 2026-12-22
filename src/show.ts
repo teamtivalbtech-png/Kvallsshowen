@@ -1,6 +1,8 @@
 import {QUIPS} from './content/quips';import {rs} from './rand';import {openPipe,Pipe} from './net';import {Player,Inst,GameDef,Api} from './types';import {GAMES,byId} from './games';import {snd} from './audio';import {stopBuf} from './games/rev';import {say,hasVoice,LINES,hush} from './host';import {setPaused} from './bg';import {stopSong} from './games/songs';import {botAct,botInfo,resetBots} from './games/bots';import {MISSIONS,ROASTS} from './games/extras';import {wake} from './net';import {keepAwake} from './devices';
 const TEAM=[{name:'Lag Guld',color:'#ffc23d'},{name:'Lag Korall',color:'#ff5d5d'},{name:'Lag Is',color:'#4fd1ff'},{name:'Lag Lime',color:'#a6e84a'}];
 const COL=['#ffc23d','#ff5d5d','#4fd1ff','#a6e84a','#ff8bd2','#b794ff','#ff9b42','#3ee6b8','#f2f2f2','#7da2ff','#e6e04d','#d07bff'];
+/** Samma figurer som telefonen väljer bland (Phone.tsx). */
+const FIG='🦊 🐸 🦉 🐙 🦄 🐯 🐼 🐵 🦁 🐧 🦖 🐢 🦩 🐝 👽 👻 🌶️ 🍕 🍷'.split(' ');
 const KEY='ks-host-v1';const FAST=+(new URLSearchParams(location.search).get('fast')||1);const rnd=(s:string)=>Array.from({length:4},()=>s[Math.random()*s.length|0]).join('');
 declare const __BUILD__:string;
 /** Alla apparater går igenom samma blandade ordning, och startpunkten flyttas med klockan.
@@ -56,6 +58,8 @@ export class Show{
       this.full.delete(m.pid);
       const taken=new Set(this.players.map(x=>x.color));
       p={id:m.pid,name:String(m.name||'Spelare').slice(0,14),avatar:String(m.avatar||'🙂').slice(0,8),photo:typeof m.photo==='string'&&m.photo.length<30000?m.photo:undefined,color:COL.find(c=>!taken.has(c))||COL[0],team:this.smallest(),connected:true,seen:Date.now()};
+      // Två spelare med samma figur går inte att skilja åt på tv:n, så den som kommer sist får en ledig.
+      if(!p.photo&&this.players.some(x=>x.avatar===p!.avatar)){const f=FIG.filter(a=>!this.players.some(x=>x.avatar===a));if(f.length)p.avatar=f[Math.random()*f.length|0]}
       this.players.push(p);snd.sfx('join');if(this.players.length===1)say(LINES.welcome());else if(Math.random()<.5)say(LINES.join());
     }else if(m.name){p.name=String(m.name).slice(0,14);p.avatar=String(m.avatar||p.avatar).slice(0,8);if(typeof m.photo==='string'&&m.photo.length<30000)p.photo=m.photo}
     p.seen=Date.now();p.connected=true;this.pipe(p.id);this.save();this.bump();this.push(p.id,true);

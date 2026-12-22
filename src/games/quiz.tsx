@@ -4,7 +4,7 @@ const mc=(q:any)=>({...q,o:shuffle([q.a,...q.w])});
 class Fast extends RB{qms=15000;revealMs=5000;setup(){const c=this.api.custom();this.items=shuffle([...c,...pick(this.api,'quiz',QUIZ,10-c.length)]).map(mc)}
  ask(p:string){return{k:'choice',prompt:this.cur.cat,opts:this.cur.o.map((o:string)=>({id:o,label:o})),sel:this.sel(p)}}
  score(){this.api.players().forEach(p=>{const a=this.ans[p.id];if(a?.v===this.cur.a)this.api.award(p.id,pts(a.t,this.qms))})}
- result(p:string){const a=this.ans[p];return{k:'wait',msg:a?.v===this.cur.a?'Rätt!':'Fel',big:a?.v===this.cur.a?'✅':'❌',sub:`Rätt svar: ${this.cur.a}`,key:'r'+this.idx}}}
+ result(p:string){const a=this.ans[p];return{k:'wait',msg:a?.v===this.cur.a?'Rätt!':this.ans[p]?'Fel':'Inget svar',big:a?.v===this.cur.a?'✅':'❌',sub:`Rätt svar: ${this.cur.a}`,key:'r'+this.idx}}}
 class Nostalgi extends Fast{setup(){this.items=this.api.used('nos',12,NOS.length).map((i:number)=>mc(NOS[i]))}}
 const FastTv=({g,show}:any)=>{const q=g.cur;if(!q)return null;return <Stage kicker={`${q.cat} · ${g.idx+1}/${g.items.length}`} title={q.q}><Opts g={g} list={q.o} right={g.phase==='reveal'?q.a:null}/><Answered g={g} show={show}/></Stage>};
 class Big extends RB{qms=20000;revealMs=5000;step=0;catV:any={};cat='';onInput(p:string,d:any){if(this.voting&&!this.cats.includes(d?.a))return;super.onInput(p,d)}setup(){this.items=[0,1,2,3,4,5,6,7,8].map(i=>({i}))}
@@ -15,7 +15,7 @@ class Big extends RB{qms=20000;revealMs=5000;step=0;catV:any={};cat='';onInput(p
  ask(p:string){return this.voting?{k:'choice',prompt:'Välj kategori',opts:this.cats.map(c=>({id:c,label:c})),sel:this.sel(p)}:{k:'choice',prompt:'Dubbla med snabbhet',opts:this.t.o.map((o:string)=>({id:o,label:o})),sel:this.sel(p)}}
  close(){if(this.phase!=='q')return;if(this.voting){const c:any={};Object.values(this.ans).forEach((a:any)=>c[a.v]=(c[a.v]||0)+1);this.cat=Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||this.cats[0];this.ans={};this.t0=this.api.now();this.loadQ();this.api.countdown(this.qms,()=>this.close());this.api.refresh();return}super.close()}
  score(){this.api.players().forEach(p=>{const a=this.ans[p.id];if(a?.v===this.t.a)this.api.award(p.id,pts(a.t,this.qms,1500))})}
- result(p:string){const ok=this.ans[p]?.v===this.t.a;return{k:'wait',msg:ok?'Rätt!':'Fel',big:ok?'✅':'❌',sub:`Rätt svar: ${this.t.a}`,key:'r'+this.idx}}}
+ result(p:string){const ok=this.ans[p]?.v===this.t.a;return{k:'wait',msg:ok?'Rätt!':this.ans[p]?'Fel':'Inget svar',big:ok?'✅':'❌',sub:`Rätt svar: ${this.t.a}`,key:'r'+this.idx}}}
 const BigTv=({g,show}:any)=>g.voting?<Stage kicker="Stora frågesporten" title="Vilket ämne vill ni ha?"><Opts g={g} list={g.cats}/><Answered g={g} show={show}/></Stage>:g.t&&<Stage kicker={`${g.cat} · fråga ${g.idx+1}/9`} title={g.t.q}><Opts g={g} list={g.t.o} right={g.phase==='reveal'?g.t.a:null}/><Answered g={g} show={show}/></Stage>;
 class Ladder{phase='q';idx=0;st:any={};deadline=0;LVL=[100,200,400,800,1600,3200,6400,12800];qs:any[]=[];t0=0;
  constructor(public api:any){}
@@ -31,7 +31,7 @@ class Ladder{phase='q';idx=0;st:any={};deadline=0;LVL=[100,200,400,800,1600,3200
  phone(p:string){const s=this.st[p],q=this.qs[this.idx];if(!s)return{k:'wait',msg:'Du tittar på denna'};if(!s.alive&&this.phase!=='rev')return{k:'wait',msg:s.bank?`Säkrat ${s.bank}`:'Du föll av stegen',big:s.bank?'💰':'🪜'};
   if(this.phase==='q')return{k:'choice',key:'l'+this.idx,prompt:`Steg ${this.idx+1}: ${this.LVL[this.idx]} poäng`,opts:q.o.map((o:string)=>({id:o,label:o})),sel:this.ans[p]};
   if(this.phase==='bank')return s.dec?{k:'wait',msg:'Väntar'}:{k:'actions',key:'b'+this.idx,title:`${s.pot} i potten`,body:'Fel svar sedan kostar allt osäkrat.',btns:[{id:'bank',label:'Säkra'},{id:'go',label:'Fortsätt'}]};
-  return{k:'wait',msg:this.ans[p]===q.a?'Rätt!':'Fel',sub:`Rätt svar: ${q.a}`}}}
+  return{k:'wait',msg:this.ans[p]===q.a?'Rätt!':this.ans[p]==null?'Inget svar':'Fel',sub:`Rätt svar: ${q.a}`}}}
 const LadderTv=({g,show}:any)=>{const q=g.qs[g.idx];return <div className="lad"><div className="rungs">{[...g.LVL].reverse().map((v:number,i:number)=>{const n=g.LVL.length-1-i;return <div key={v} className={n===g.idx?'on':n<g.idx?'past':''}><b>{n+1}</b>{v}{n===g.idx&&<span>{show.players.filter((p:any)=>g.st[p.id]?.alive).length} kvar</span>}</div>})}</div><div>{q&&<Stage kicker={g.phase==='bank'?'Säkra eller fortsätt?':'Stegen'} title={q.q}><Opts g={g} list={q.o} right={g.phase==='q'?null:q.a}/></Stage>}<div className="ansrow">{show.players.map((p:any)=>{const s=g.st[p.id];return <span key={p.id} className={s?.alive?'in':'off'} style={{borderColor:p.color}}><Av p={p}/><small>{s?.bank||''}</small></span>})}</div></div></div>};
 class Timeline extends RB{qms=35000;revealMs=7000;ok(a:any){return Array.isArray(a)}setup(){const n=this.api.used('tl',20,TIMELINE.length).map((i:number)=>TIMELINE[i]);this.items=[0,1,2,3,4].map(i=>n.slice(i*4,i*4+4)).map(s=>({ev:s,right:[...s].sort((a,b)=>a.y-b.y).map(e=>e.id)}))}
  ask(p:string){return{k:'order',prompt:'Äldst överst',items:shuffle(this.cur.ev).map((e:any)=>({id:e.id,label:e.t})),sel:this.sel(p)}}
@@ -54,7 +54,7 @@ class TFG extends RB{qms=14000;revealMs=4500;bank:any={};stage='bet';ok(a:any){r
  setup(){this.items=pick(this.api,'tf',TF,10);this.api.players().forEach(p=>this.bank[p.id]=1000)}
  ask(p:string){const s=this.sel(p);return{k:'choice',grid:1,prompt:`Satsa. Du har ${this.bank[p]||1000}`,opts:[{id:'t100',label:'Sant · allt'},{id:'f100',label:'Falskt · allt'},{id:'t50',label:'Sant · hälften'},{id:'f50',label:'Falskt · hälften'}],sel:s}}
  score(){this.api.players().forEach(p=>{const a=this.ans[p.id]?.v;if(!a)return;const pct=+a.slice(1)/100,wager=Math.round((this.bank[p.id]||0)*pct),ok=(a[0]==='t')===this.cur.a;this.bank[p.id]=Math.max(100,(this.bank[p.id]||0)+(ok?wager:-wager));this.ans[p.id].ok=ok});if(this.idx===this.items.length-1)this.api.players().forEach(p=>this.api.award(p.id,this.bank[p.id]))}
- result(p:string){return{k:'wait',msg:this.ans[p]?.ok?'Rätt!':'Fel',big:this.cur.a?'👍':'👎',sub:`Du har ${this.bank[p]}`,key:'r'+this.idx}}}
+ result(p:string){return{k:'wait',msg:this.ans[p]?.ok?'Rätt!':this.ans[p]?'Fel':'Inget svar',big:this.cur.a?'👍':'👎',sub:`Du har ${this.bank[p]}`,key:'r'+this.idx}}}
 const TFTv=({g,show}:any)=><Stage kicker={`Sant eller falskt ${g.idx+1}/${g.items.length}`} title={g.cur.q}>{g.phase==='reveal'&&<div className={'tf '+(g.cur.a?'t':'f')}>{g.cur.a?'SANT':'FALSKT'}</div>}<div className="ansrow">{show.players.map((p:any)=><span key={p.id} className={p.id in g.ans?'in':''} style={{borderColor:p.color}}><Av p={p}/><small>{g.bank[p.id]}</small></span>)}</div></Stage>;
 class AllIn extends RB{qms=30000;revealMs=8000;bets:any={};bet=true;base=(p:string)=>this.api.total(p)||1000;
  setup(){this.items=[{}];this.qms=25000;this.mood='reveal';this.q=mc(HARD[this.api.used('hard',1,HARD.length)[0]])}

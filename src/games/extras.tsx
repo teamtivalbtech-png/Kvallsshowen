@@ -12,7 +12,7 @@ class Duel{a:any;b:any;q:any;ans:any={};done=false;win:any=null;constructor(publ
 const DuelTv=({g}:any)=><Stage kicker="Duell · en spelare tar poäng av den andra" title={g.q?.q}><div className="duelv"><span><Av p={g.a}/>{g.a?.name}</span><b>mot</b><span><Av p={g.b}/>{g.b?.name}</span></div>{g.q&&<Opts g={g} list={g.q.o} right={g.done?g.q.a:null}/>}{g.done&&<p className="lead">{g.win?`${g.win.name} tar poängen!`:'Ingen tog poängen.'}</p>}</Stage>;
 // Bildbluffen: skriv roligast bildtext
 class Cap extends RB{qms=35000;revealMs=7000;stage='write';o:any[]=[];c:any={};
- setup(){const ph=this.api.players().filter((p:any)=>p.photo).map((p:any)=>({src:p.photo,name:p.name}));const im=shuffle(credits as any[]).slice(0,5).map((x:any)=>({src:'/img/'+x.file}));this.items=shuffle([...ph,...im]).slice(0,4)}
+ setup(){const ph=this.api.players().filter((p:any)=>p.photo).map((p:any)=>({src:p.photo,name:p.name}));const im=this.api.used('cap',5,(credits as any[]).length).map((i:number)=>(credits as any[])[i]).map((x:any)=>({src:'/img/'+x.file}));this.items=shuffle([...ph,...im]).slice(0,4)}
  begin(){this.stage='write';this.o=[];this.c={}}
  ask(p:string){if(this.stage==='write')return{k:'text',key:'w'+this.idx,prompt:'Skriv en rolig bildtext',max:60,sel:this.ans[p]?.v};return{k:'choice',key:'v'+this.idx,prompt:'Rösta på bästa texten',opts:this.o.filter(x=>x.id!==p).map(x=>({id:x.id,label:x.t})),sel:this.ans[p]?.v}}
  close(){if(this.phase!=='q')return;if(this.stage==='write'){this.o=shuffle(Object.entries(this.ans).map(([id,a]:any)=>({id,t:a.v})));if(this.o.length<2){super.close();return}this.stage='vote';this.ans={};this.t0=this.api.now();this.api.countdown(22000,()=>this.close());this.api.refresh();return}super.close()}

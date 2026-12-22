@@ -7,7 +7,7 @@ class Rev extends RB{qms=26000;revealMs=8000;mood='';quiet=true;audio:any=null;o
  ask(p:string){return{k:'choice',key:'t'+this.idx,prompt:'Vilken låt är det?',grid:1,opts:this.o.map(o=>({id:o,label:o})),sel:this.sel(p)}}
  close(){if(this.phase!=='q')return;super.close();if(this.buf)playBuf(this.buf,{from:Math.min(8,Math.max(0,this.buf.duration-14)),dur:8,vol:.75})}
  score(){this.api.players().forEach(p=>{const a=this.ans[p.id];if(a?.v===this.cur.t){const s=pts(a.t,this.qms);this.api.award(p.id,s);a.s=s}})}
- result(p:string){const ok=this.ans[p]?.v===this.cur.t;return{k:'wait',msg:ok?`+${this.ans[p].s}`:'Fel',big:ok?'⏪':'😵',sub:`${this.cur.t} · ${this.cur.a}`,key:'r'+this.idx}}
+ result(p:string){const ok=this.ans[p]?.v===this.cur.t;return{k:'wait',msg:ok?`+${this.ans[p].s}`:this.ans[p]?'Fel':'Inget svar',big:ok?'⏪':'😵',sub:`${this.cur.t} · ${this.cur.a}`,key:'r'+this.idx}}
  nextRound(){stopBuf();super.nextRound()}
  onLeave(){super.onLeave()}}
 const RevTv=({g,show}:any)=><Stage kicker={`Baklängeslåten ${g.idx+1}/${g.items.length}`} title={g.phase==='q'?'Låten går baklänges':''}>{g.phase==='q'?<><div className={'disc '+(g.audio?'on':'')}><i/></div>{g.audio===false&&<p className="lead">Ljudet nådde inte fram. Gissa ändå!</p>}</>:<Reveal s={g.cur}/>}<Answered g={g} show={show}/></Stage>;
@@ -16,7 +16,7 @@ class Ads extends Next{kick='Reklamkampen';spare:any[]=[];get pr(){return 'Vilke
  item(r:any){const w=shuffle(BRANDS.filter(b=>b!==r.b)).slice(0,3);return{id:r.id,start:0,stop:8,after:5,t:'Vilket märke?',a:r.b,w}}
  setup(){const seen=new Set();const a=this.api.used('ads',10,ADS.length).map((i:number)=>ADS[i]).filter((r:any)=>!seen.has(r.b)&&seen.add(r.b));this.items=a.slice(0,5).map((r:any)=>this.item(r));this.spare=a.slice(5)}
  badClip(){const r=this.spare.shift();if(!r)return false;this.items[this.idx]=this.item(r);this.begin();this.api.refresh();return true}
- result(p:string){const ok=this.ans[p]?.v===this.cur.a;return{k:'wait',msg:ok?'Rätt!':'Fel',big:ok?'📺':'😵',sub:this.cur.a,key:'r'+this.idx}}}
+ result(p:string){const ok=this.ans[p]?.v===this.cur.a;return{k:'wait',msg:ok?'Rätt!':this.ans[p]?'Fel':'Inget svar',big:ok?'📺':'😵',sub:this.cur.a,key:'r'+this.idx}}}
 // Tidsresan: ledtrådar och en låt från samma år.
 class Era extends RB{qms=30000;revealMs=7000;mood='';hint=1;song:any=null;audio:any=null;
  setup(){this.items=this.api.used('era',6,ERAS.length).map((i:number)=>ERAS[i])}start(){this.setup();this.nextRound()}
@@ -32,7 +32,7 @@ class Quote extends RB{qms=20000;revealMs=5000;mood='tense';o:string[]=[];
  begin(){const q=this.cur;this.o=shuffle([q.a,...shuffle(QTITLES.filter(t=>t!==q.a)).slice(0,3)]);if(hasVoice(q.q))this.api.say(q.q)}
  ask(p:string){return{k:'choice',key:'q'+this.idx,prompt:'Var kommer repliken ifrån?',opts:this.o.map(o=>({id:o,label:o})),sel:this.sel(p)}}
  score(){this.api.players().forEach(p=>{const a=this.ans[p.id];if(a?.v===this.cur.a)this.api.award(p.id,pts(a.t,this.qms))})}
- result(p:string){const ok=this.ans[p]?.v===this.cur.a;return{k:'wait',msg:ok?'Rätt!':'Fel',big:ok?'🎬':'😵',sub:this.cur.a,key:'r'+this.idx}}}
+ result(p:string){const ok=this.ans[p]?.v===this.cur.a;return{k:'wait',msg:ok?'Rätt!':this.ans[p]?'Fel':'Inget svar',big:ok?'🎬':'😵',sub:this.cur.a,key:'r'+this.idx}}}
 const QuoteTv=({g,show}:any)=><Stage kicker={`Citatkampen ${g.idx+1}/${g.items.length}`} title=""><blockquote className="quote" key={g.idx}>{g.cur.q.split(' ').map((w:string,i:number)=><span key={i} style={{animationDelay:i*.14+'s'}}>{w} </span>)}</blockquote><Opts g={g} list={g.o} right={g.phase==='reveal'?g.cur.a:null}/><Answered g={g} show={show}/></Stage>;
 // Baklängesrösten: en spelare spelar in en mening, tv:n spelar den baklänges.
 class Back extends RB{qms=25000;revealMs=7000;mood='';quiet=true;start(){this.setup();this.nextRound()}stage='rec';pcm:string|null=null;o:string[]=[];
@@ -46,7 +46,7 @@ class Back extends RB{qms=25000;revealMs=7000;mood='';quiet=true;start(){this.se
  close(){if(this.phase!=='q')return;if(this.stage==='rec')return this.skip();super.close();this.play(false)}
  score(){let right=0;this.api.players().forEach(p=>{const a=this.ans[p.id];if(a?.v===this.cur.t){this.api.award(p.id,pts(a.t,20000));right++}});if(right)this.api.award(this.cur.sp,right*300)}
  onLeave(p?:string){if(this.phase==='q'&&this.stage==='rec'&&p===this.cur?.sp)return this.skip();if(this.stage==='guess')super.onLeave()}
- result(p:string){const ok=this.ans[p]?.v===this.cur.t;return{k:'wait',msg:p===this.cur.sp?'Bra jobbat!':ok?'Rätt!':'Fel',big:'🎙️',sub:this.cur.t,key:'e'+this.idx}}
+ result(p:string){const ok=this.ans[p]?.v===this.cur.t;return{k:'wait',msg:p===this.cur.sp?'Bra jobbat!':ok?'Rätt!':this.ans[p]?'Fel':'Inget svar',big:'🎙️',sub:this.cur.t,key:'e'+this.idx}}
  nextRound(){stopBuf();super.nextRound()}}
 const BackTv=({g,show}:any)=>{const sp=nameOf(show,g.cur.sp);return <Stage kicker={`Baklängesrösten ${g.idx+1}/${g.items.length}`} title={g.stage==='rec'?`${sp?.name||'Någon'} spelar in…`:g.phase==='q'?'Vad säger personen?':''}>{g.stage==='rec'?(g.phase==='q'?<div className="micpulse">🎙️</div>:<p className="lead">Ingen inspelning, vi går vidare.</p>):g.phase==='q'?<><div className="disc on"><i/></div><Opts g={g} list={g.o}/></>:<><div className="songrev"><b>”{g.cur.t}”</b><span>Så här lät det på rätt håll</span></div><Opts g={g} list={g.o} right={g.cur.t}/></>}<Answered g={g} show={show}/></Stage>};
 export const FRESHG=[

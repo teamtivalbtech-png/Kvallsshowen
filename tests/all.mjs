@@ -8,6 +8,14 @@ await tv.waitForFunction(n=>window.__show.players.length===n,NP,{timeout:15000})
 const bot=()=>{if(window.__bot)return;window.__bot=setInterval(()=>{try{const q=s=>document.querySelector(s);const kk=[...document.querySelectorAll('.kgp.tap button:not(:disabled)')];if(kk.length){kk[Math.random()*kk.length|0].click();return}const a=[...document.querySelectorAll('.op:not(:disabled)')];if(a.length){a[Math.random()*a.length|0].click();return}
  const pd=e=>e&&e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1,pointerType:'touch'}));
  const t=q('input.tx');if(t){const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;set.call(t,'svar'+(Math.random()*3|0));t.dispatchEvent(new Event('input',{bubbles:true}));setTimeout(()=>q('.big')?.click(),30);return}
+ // de nya spelens knappar
+ if(q('.npal')){const k=[...document.querySelectorAll('.npal button')];k[Math.random()*k.length|0].click();if(Math.random()<.3)q('.lr .ok')?.click();return}
+ if(q('.ntal')){const k=[...document.querySelectorAll('.ntal button:not(:disabled)')];k[Math.random()*k.length|0]?.click();if(Math.random()<.2)[...document.querySelectorAll('main button')].pop()?.click();return}
+ if(q('.ndjur')){const k=[...document.querySelectorAll('.ndjur button')];k[Math.random()*k.length|0].click();setTimeout(()=>q('main .big')?.click(),60);return}
+ if(q('.npus')){const k=[...document.querySelectorAll('.npus button')];k[Math.random()*k.length|0].click();k[Math.random()*k.length|0].click();return}
+ if(q('.nform')){const f=q('.nform'),r=f.getBoundingClientRect(),e=(t,x,y)=>f.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:1,isPrimary:true,clientX:r.left+x*r.width,clientY:r.top+y*r.height}));e('pointerdown',.8,.5);for(let i=1;i<30;i++){const a=i/29*6.28;e('pointermove',.5+Math.cos(a)*.3,.5+Math.sin(a)*.3)}e('pointerup',.8,.5);setTimeout(()=>q('main .big')?.click(),60);return}
+ if(q('.nsteer')){const k=[...document.querySelectorAll('.nsteer button')],x=k[Math.random()*k.length|0];pd(x);setTimeout(()=>x.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1})),180);return}
+ if(q('.nflap')){const x=q('.nflap');pd(x);setTimeout(()=>x.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1})),200);return}
  for(const s of ['.buzzer','.tapper','.fire'])if(q(s)){pd(q(s));return}
  const pads=[...document.querySelectorAll('.pads button')];if(pads.length){pd(pads[Math.random()*pads.length|0]);return}
  if(q('.pad button')){q('.pad button').click();setTimeout(()=>q('.pad .ok')?.click(),30);return}

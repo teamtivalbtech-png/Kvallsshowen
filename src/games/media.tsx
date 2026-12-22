@@ -38,13 +38,13 @@ class MK extends RB{qms=18000;revealMs=5000;mood='';part=0;audio:any=null;
  get right(){const s=this.cur;return s.k===0?s.a:s.k===1?s.t:String(s.y)}
  ask(p:string){return{k:'choice',prompt:['Artist?','Låt?','År?'][this.cur.k],opts:this.cur.o.map((o:string)=>({id:o,label:o})),sel:this.sel(p)}}
  score(){this.api.players().forEach(p=>{const a=this.ans[p.id];if(a?.v===this.right)this.api.award(p.id,pts(a.t,this.qms,600))});if(this.cur.k===2)stopSong()}
- result(p:string){const ok=this.ans[p]?.v===this.right;return{k:'wait',msg:ok?'Rätt!':'Fel',big:ok?'✅':'❌',sub:this.right,key:'r'+this.idx}}}
+ result(p:string){const ok=this.ans[p]?.v===this.right;return{k:'wait',msg:ok?'Rätt!':this.ans[p]?'Fel':'Inget svar',big:ok?'✅':'❌',sub:this.right,key:'r'+this.idx}}}
 const MKTv=({g,show}:any)=>{const s=g.cur;return <Stage kicker={`Musikkampen · låt ${Math.floor(g.idx/3)+1}/6`} title={['Vem är artisten?','Vad heter låten?','Vilket år?'][s.k]}>{g.phase==='q'&&<Vis ok={g.audio}/>}<Opts g={g} list={s.o} right={g.phase==='reveal'?g.right:null}/><Answered g={g} show={show}/></Stage>};
 class Zoom extends RB{qms=24000;revealMs=5000;setup(){const c=credits as any[];this.items=this.api.used('img',8,c.length).map((i:number)=>c[i]);}
  o:string[]=[];begin(){const c=credits as any[];this.o=shuffle([this.cur.name,...shuffle(c.filter(x=>x.name!==this.cur.name)).slice(0,3).map(x=>x.name)])}
  ask(p:string){return{k:'choice',prompt:'Vad är det?',opts:this.o.map(o=>({id:o,label:o})),sel:this.sel(p)}}
  score(){this.api.players().forEach(p=>{const a=this.ans[p.id];if(a?.v===this.cur.name)this.api.award(p.id,pts(a.t,this.qms))})}
- result(p:string){const ok=this.ans[p]?.v===this.cur.name;return{k:'wait',msg:ok?'Rätt!':'Fel',sub:this.cur.name,big:ok?'🔍':'😵',key:'r'+this.idx}}}
+ result(p:string){const ok=this.ans[p]?.v===this.cur.name;return{k:'wait',msg:ok?'Rätt!':this.ans[p]?'Fel':'Inget svar',sub:this.cur.name,big:ok?'🔍':'😵',key:'r'+this.idx}}}
 const ZoomTv=({g,show}:any)=>{const im=g.cur;const ox=im?((im.file.charCodeAt(1)*37)%60+20):50;return <div className="zoom"><div className="zw"><img key={im.file} src={'/img/'+im.file} alt="" className={g.phase==='q'?'zin':'zout'} style={{transformOrigin:`${ox}% ${100-ox}%`,animationDuration:g.qms+'ms'}}/>{g.phase==='reveal'&&<div className="cap">{im.name}<small>{im.author} · {im.license}</small></div>}</div><div className="zs"><div className="kick">Zooma ut {g.idx+1}/{g.items.length}</div><Opts g={g} list={g.o} right={g.phase==='reveal'?im.name:null}/><Answered g={g} show={show}/></div></div>};
 // Kända klipp spelas från YouTube, fryser vid "stop" och fortsätter efter svaren. Finjustera tiderna här.
 const CLIPS=[
@@ -72,7 +72,7 @@ export class Next extends RB{qms=120000;get pr(){return 'Vad händer sen?'}kick=
  onInput(p:string,d:any){if(this.phase==='reveal'&&(d.a==='tidigare'||d.a==='senare')&&this.cur.id){if(p!==this.api.host()||this.cur.tuned)return;this.cur.tuned=1;const k='ks-clip-'+this.cur.id;try{const o=Math.max(-9,Math.min(9,(+(localStorage.getItem(k)||0)||0)+(d.a==='tidigare'?-3:3)));localStorage.setItem(k,String(o))}catch{};this.api.sfx('tick');this.api.refresh();return}if(this.ready)super.onInput(p,d)}
  ask(p:string){return this.ready?{k:'choice',prompt:this.pr,opts:this.o.map(o=>({id:o,label:o})),sel:this.sel(p)}:{k:'wait',msg:'Titta på tv:n',sub:'Klippet stannar snart',big:'📺',key:'v'+this.idx}}
  score(){this.api.players().forEach(p=>{const a=this.ans[p.id];if(a?.v===this.cur.a)this.api.award(p.id,pts(a.t,12000))})}
- result(p:string){const m=this.ans[p]?.v===this.cur.a?'Rätt!':'Fel';return this.cur.id&&!this.cur.emoji&&p===this.api.host()&&!this.cur.tuned?{k:'actions',key:'r'+this.idx,title:m,body:`${this.cur.a}. Pausade klippet för sent eller tidigt?`,btns:[{id:'tidigare',label:'Pausa 3 s tidigare'},{id:'senare',label:'Pausa 3 s senare'}]}:{k:'wait',msg:m,sub:this.cur.a,key:'r'+this.idx}}}
+ result(p:string){const m=this.ans[p]?.v===this.cur.a?'Rätt!':this.ans[p]?'Fel':'Inget svar';return this.cur.id&&!this.cur.emoji&&p===this.api.host()&&!this.cur.tuned?{k:'actions',key:'r'+this.idx,title:m,body:`${this.cur.a}. Pausade klippet för sent eller tidigt?`,btns:[{id:'tidigare',label:'Pausa 3 s tidigare'},{id:'senare',label:'Pausa 3 s senare'}]}:{k:'wait',msg:m,sub:this.cur.a,key:'r'+this.idx}}}
 const Y:any={p:null,box:null,sound:false,cb:null};
 class Reel extends Next{spare:any[]=[];kick='Klippkampen';get pr(){return this.cur.t}
  item(r:any){const s=r.s??22;return{id:r.id,start:s,stop:s+10,after:3,t:'Vilken film eller serie?',a:r.a,w:shuffle(r.w).slice(0,5)}}
