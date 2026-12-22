@@ -27,6 +27,10 @@ if(au){setInterval(()=>{if(au.paused||leaving)return;const d=au.duration&&isFini
  // Tog ljudet ändå slut, till exempel efter ett nätavbrott, börjar det om mjukt i stället för att vara tyst.
  au.addEventListener('ended',()=>{if(wanted===tok)again()})}
 export function stopSong(ms=2500){tok++;if(au.paused)return;const t=tok;leaving=true;fade(0,ms,()=>{leaving=false;if(t===tok)au.pause()})}
+/** Tvärt slut utan toning. */
+export function cutSong(){tok++;clearInterval(fadeT);leaving=false;wanted=-1;if(!au)return;au.pause()}
+/** Sänker låten en kort stund och höjer den igen, för att luras. */
+export function dipSong(ms=650){if(au.paused||leaving)return;const t=tok;fade(.06,120,()=>setTimeout(()=>{if(t===tok&&!leaving)fade(lvl(),260)},ms))}
 export function resumeSong(){tok++;au.play().catch(()=>{});fade(lvl(),1500)}
 
 // Tystnar när tv-sidan läggs i bakgrunden och fortsätter när den kommer tillbaka.
