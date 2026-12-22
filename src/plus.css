@@ -17,7 +17,7 @@
 html.nogap .hjr>div+div{margin-left:1.2vw}
 /* Telefonen */
 .jokb{flex:none;width:100%;margin:4px 0 8px;padding:9px 12px;border-radius:16px;background:linear-gradient(100deg,#7b3fd6,#c23fa0);color:#fff;font-weight:800;font-size:17px;line-height:1.2;text-align:center;animation:rise .3s both}.jokb small{display:block;font-size:12px;font-weight:600;opacity:.9}.jokb.on{background:var(--gold);color:var(--ink);font-size:15px;padding:8px}
-.regb{flex:none;margin-left:auto;width:32px;height:32px;border-radius:50%;background:#ffffff24;font-weight:800;font-size:17px;padding:0}.regb~.clk{margin-left:4px}
+.regb{flex:none;margin:-6px 0 -6px auto;width:32px;height:32px;border-radius:50%;background:#ffffff24;font-weight:800;font-size:17px;padding:0}.regb~.clk{margin-left:4px}
 .wrad{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:14px}.wrad span{padding:6px 12px;border-radius:99px;background:#ffffff1f;font-weight:800;font-size:15px}
 @media (orientation:landscape) and (max-height:480px){.jokb{margin:0 0 4px;padding:5px 10px;font-size:14px}.jokb small{display:none}.wrad{margin-top:6px}}
 
