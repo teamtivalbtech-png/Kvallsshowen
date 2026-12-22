@@ -112,3 +112,6 @@ html.lite2 .tunnel:before{animation:none}
 .ytbox.still .ytcover i{display:none}
 /* Blundbion: står filmen still visas kortet i stället för spelarens knappar */
 .ytbox.blind:not(.live){visibility:hidden}.blkort{position:absolute;inset:0;border-radius:1.6vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;text-align:center;background:radial-gradient(circle at 50% 40%,#5b1626,#12060d)}.blkort u{text-decoration:none;font-size:16vh;line-height:1.1}.blkort b{max-width:90%;font-family:'Bowlby One',serif;font-weight:400;font-size:min(3.4vw,6vh);line-height:1.15;color:var(--gold)}
+/* Hitster och Filmster: texten på korten växer med kortens bredd och lagens höjd */
+@supports (width:min(1px,2px)){.lat .lcard{--fs:min(max(calc(11vw/var(--t)),1.1vw),calc(10.4vh/var(--lag,2)),3.4vh)}.lat .lcard b{font-size:calc(var(--fs)*1.5)}.lat .lcard span{font-size:var(--fs)}.lat .lcard small{font-size:calc(var(--fs)*.82)}}
+.llane{grid-template-rows:minmax(0,1fr)}.llane .lname,.llane .lrow{min-height:0}.llane .lcard{min-height:0;max-height:100%}
