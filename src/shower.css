@@ -79,3 +79,15 @@ html.lite2 .berg,html.lite2 .skog,html.lite2 .stolpar{animation-duration:40s}htm
 .pgq.fel{animation:shake .1s 4}
 
 .g-Tv-program{--a:#ffc23d!important;--b:#a3408f!important}
+@media (max-height:600px){.nform{width:min(92vw,45vh);height:min(92vw,45vh)}}
+/* Liggande telefon: allt ska rymmas utan att skrolla. */
+@media (orientation:landscape) and (max-height:480px){
+.nfull{gap:5px}.pjb{gap:4px}.pjb b{min-height:18px;font-size:11px}.pjb button{height:min(10.5vh,42px);font-size:16px;border-radius:8px}.nfull>.nq{font-size:16px;margin:0}
+.psn{flex:none;width:34vh;height:34vh}.psn b{font-size:17px;padding:7px 12px}.pbk{gap:5px}.pbk button{height:min(13vh,52px);min-height:32px}
+.pld{grid-template-columns:repeat(8,1fr);gap:7px}.pld button{height:min(20vh,80px);font-size:20px}
+.pbd{display:grid;grid-template-columns:1fr 1fr;align-content:center;align-items:center;gap:5px 14px;text-align:center}.pbd>.nhint{display:none}.pbd h1{font-size:40px}.pbd .pde,.pbd .pnd{padding:10px;font-size:22px}
+.pbp{font-size:14px}.pbp b{font-size:24px}.pbl{font-size:14px}.pbr{min-height:96px;width:min(60vw,360px)}.pbr i{left:22%;top:14%;width:26%;height:52%;border-width:10px;border-radius:9px 9px 22px 22px}.pbr.go i{transform:translate(-50%,16px)}.pbr b{left:40%;bottom:auto;top:36%;font-size:20px}.pbr~.nhint{display:none}
+.pgq .opts{grid-template-columns:1fr 1fr}.ntal{display:grid!important;grid-template-columns:repeat(3,1fr);gap:7px}.ntal button{padding:8px;font-size:13px}.ntal~.big{padding:9px}.cho .ntal{margin:0}
+.nform{width:42vh;height:42vh}.nform~.big{padding:9px}.nform~.note{display:none}
+.nemo{gap:5px}.nemo>.note{display:none}.nemo .nout{min-height:38px;padding:3px 8px}.nemo .npal{min-height:58px}.nemo .ntabs button{padding:3px}.nemo .lr button{padding:7px}
+}
