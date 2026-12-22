@@ -57,7 +57,7 @@ function JeopTv({g,show}:any){const c=g.c,öppen=g.step!=='val';return <div clas
 
 // — Lyckohjulet: snurra, gissa bokstav, lös frasen —
 const HJUL:(number|'B'|'S')[]=[500,300,'B',700,400,1000,300,600,'S',400,800,300,'B',900,500,2000],HF=['#ff5d5d','#ffc23d','#16081f','#4fd1ff','#a6e84a','#ff8bd2','#b794ff','#ff9b42','#f2f2f2','#3ee6b8','#ff5d5d','#4fd1ff','#16081f','#ffc23d','#b794ff','#ffe9a8'];
-const VOK='AEIOUYÅÄÖ',ALFA='ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ',VPRIS=250,VARV=4.3;
+const VOK='AEIOUYÅÄÖ',ALFA='ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ',VPRIS=250,VARV=3.5;
 const rader=(t:string)=>{const R:string[]=[];let r='';for(const w of t.toUpperCase().split(' ')){if((r+' '+w).trim().length>14){R.push(r);r=w}else r=(r+' '+w).trim()}R.push(r);return R};
 let hjulBild:HTMLCanvasElement|null=null;
 /** Hjulet ritas en gång och vrids sedan, så att även svaga tv-apparater klarar det. */
@@ -70,7 +70,7 @@ class Hjul{
   nästa(){this.r++;if(this.r>=this.fr.length)return this.api.end();this.f=this.fr[this.r];this.hit=new Set();this.cash={};this.fb={};this.fel={};this.vinst='';this.tur=0;this.senast='';this.api.sfx('swoosh');this.byt()}
   get dolda(){return new Set([...this.f.t.toUpperCase().replace(/ /g,'')].filter((c:string)=>!this.hit.has(c)))}
   visad(c:string){return c===' '||this.hit.has(c)||this.step==='klar'}
-  byt(){for(const q of this.api.online())if(!this.ord.includes(q.id))this.ord.push(q.id);let k=0;do{this.ti=(this.ti+1)%this.ord.length;k++}while(k<=this.ord.length&&!inne(this.api,this.p));this.snurr=0;this.tur++;if(this.tur>Math.max(10,Math.min(16,this.ord.length*3)))return this.sista();this.redo()}
+  byt(){for(const q of this.api.online())if(!this.ord.includes(q.id))this.ord.push(q.id);let k=0;do{this.ti=(this.ti+1)%this.ord.length;k++}while(k<=this.ord.length&&!inne(this.api,this.p));this.snurr=0;this.tur++;if(this.tur>Math.max(8,Math.min(12,this.ord.length*2)))return this.sista();this.redo()}
   redo(){if(!this.dolda.size)return this.sista();this.step='snurra';this.msg='';this.api.countdown(12000,()=>this.snurra());this.api.refresh()}
   /** Efter många turer visas allt utom några få bokstäver, och alla får gissa fritt. */
   sista(){this.step='sista';const d=shuffle([...this.dolda]);d.slice(0,Math.max(0,d.length-3)).forEach(c=>this.hit.add(c as string));this.api.sfx('siren');this.api.countdown(20000,()=>this.klar(''));this.api.refresh()}

@@ -78,7 +78,7 @@ html.lite2 .berg,html.lite2 .skog,html.lite2 .stolpar{animation-duration:40s}htm
 .pbp{font-size:18px;font-weight:700}.pbp b{font-family:'Bowlby One',serif;font-weight:400;font-size:38px;color:var(--gold)}.pbl{margin:0;padding:0 6px;text-align:center;font-size:17px;font-weight:700;line-height:1.3}.pbr{position:relative;flex:1;max-height:330px;min-height:170px;width:min(70vw,270px);border-radius:26px;background:#2a1838;touch-action:none;box-shadow:inset 0 0 0 4px #ffffff22}.pbr i{position:absolute;left:50%;top:12%;width:64%;height:44%;transform:translateX(-50%);border:16px solid #e2222f;border-radius:14px 14px 40px 40px;transition:transform .25s cubic-bezier(.2,1.6,.4,1);box-shadow:0 8px 20px #0007}.pbr.go i{transform:translate(-50%,40px)}.pbr b{position:absolute;left:0;right:0;bottom:13%;font-family:'Bowlby One',serif;font-weight:400;font-size:24px}
 .pgq.fel{animation:shake .1s 4}
 
-.g-Tv-program{--a:#ffc23d!important;--b:#a3408f!important}
+.g-Tv-program{--a:#c07a08!important;--b:#7a2168!important}
 @media (max-height:600px){.nform{width:min(92vw,45vh);height:min(92vw,45vh)}}
 /* Liggande telefon: allt ska rymmas utan att skrolla. */
 @media (orientation:landscape) and (max-height:480px){

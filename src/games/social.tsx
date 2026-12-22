@@ -5,7 +5,7 @@ class Draw{phase='draw';turn=0;order:any[]=[];word='';strokes:any[]=[];got:Recor
  get artist(){return this.order[this.turn]}
  stop(){this.phase='rev';try{const c=document.querySelector('.drawtv canvas') as HTMLCanvasElement;if(c&&this.strokes.length)this.api.keep(c.toDataURL('image/jpeg',.6),`${this.artist.name} ritade ${this.word}`)}catch{};this.api.stopCountdown();this.api.sfx('reveal');this.api.after(5000,()=>{this.turn++;this.go()});this.api.refresh()}
  onStream(p:string,d:any){if(p!==this.artist.id)return;if(d.clear)this.strokes=[];else if(Array.isArray(d.p))this.strokes.push(d);this.ver++}ver=0;
- onInput(p:string,d:any){if(this.phase!=='draw'||p===this.artist.id||p in this.got)return;if(norm(d.a)===norm(this.word)){const n=Object.keys(this.got).length;this.got[p]=1;this.api.award(p,Math.max(300,1000-n*200));this.api.award(this.artist.id,300);this.api.sfx('correct');this.klar()}else{this.last[p]=d.a;this.fel=[...this.fel,{p,t:String(d.a).slice(0,24)}].slice(-5)}this.api.refresh()}last:any={};fel:any[]=[];
+ onInput(p:string,d:any){if(this.phase!=='draw'||p===this.artist.id||p in this.got||typeof d?.a!=='string'||!d.a.trim())return;if(norm(d.a)===norm(this.word)){const n=Object.keys(this.got).length;this.got[p]=1;this.api.award(p,Math.max(300,1000-n*200));this.api.award(this.artist.id,300);this.api.sfx('correct');this.klar()}else{this.last[p]=d.a;this.fel=[...this.fel,{p,t:String(d.a).slice(0,24)}].slice(-5)}this.api.refresh()}last:any={};fel:any[]=[];
  /** Rundan är slut när alla riktiga personer har gissat rätt. Datorerna behöver ingen vänta på. */
  klar(){const o=this.api.online().filter((x:any)=>x.id!==this.artist.id),h=o.filter((x:any)=>!x.bot),l=h.length?h:o;if(l.length&&l.every((x:any)=>x.id in this.got))this.stop()}
  onLeave(p?:string){if(this.phase!=='draw')return;if(p===this.artist?.id)this.api.after(6000,()=>{if(this.phase==='draw'&&p===this.artist?.id&&!this.api.online().some((x:any)=>x.id===p))this.stop()});else this.klar()}
@@ -59,7 +59,8 @@ class Mime{set=true;secs=60;rounds=1;n=2;teams:any[]=[];turns:any[]=[];idx=0;wor
   this.turns=[];for(let r=0;r<this.rounds;r++){const L=Math.max(...per.map((x:any[])=>x.length));for(let i=0;i<L;i++)this.teams.forEach((t:any,k:number)=>{const h=per[k];if(h.length)this.turns.push({t,m:h[(i+r*L)%h.length],r})})}
   if(!this.turns.length)return this.api.end();this.idx=0;this.next()}
  skip(){if(this.set)this.begin()}
- timeUp(){if(this.set)this.begin()}
+ /** Nästa steg: starta, eller hoppa över den vars tur det är att mima. */
+ timeUp(){if(this.set)this.begin();else if(this.ready){this.idx++;this.next()}}
  next(){if(this.idx>=this.turns.length)return this.api.end();this.cur=this.turns[this.idx];this.w=0;this.pick();this.ready=true;this.api.stopCountdown();this.api.refresh()}
  pick(){this.word=MIME[this.api.used('mime',1,MIME.length)[0]];this.wi++}
  onInput(p:string,d:any){

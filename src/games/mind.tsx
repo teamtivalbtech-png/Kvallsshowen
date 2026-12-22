@@ -54,6 +54,7 @@ class Bomb{mods:any[]=[];i=0;strikes=0;st='on';time=150;constructor(public api:a
  sync(){}
  get m(){return this.mods[this.i]}
  tick(dt:number){if(this.st!=='on')return;const b=Math.floor(this.time);this.time-=dt*(1+this.strikes*.25);if(Math.floor(this.time)!==b)this.api.sfx('tick');if(this.time<=0)this.boom()}
+ timeUp(){if(this.st==='on')this.boom()}
  boom(){this.st='boom';this.api.sfx('boom');this.api.after(4000,()=>this.api.end());this.api.refresh()}
  onInput(p:string,d:any){if(this.st!=='on'||p!==this.m.cutter)return;if(d.a===this.m.ans){this.api.sfx('correct');this.i++;if(this.i>=this.mods.length){this.st='safe';this.api.sfx('fanfare');this.api.players().forEach((x:any)=>this.api.award(x.id,1000+Math.round(this.time*10)));this.api.after(4000,()=>this.api.end())}}else{this.strikes++;this.api.sfx('wrong');if(this.strikes>=3)this.boom()}this.api.refresh()}
  phone(p:string){if(this.st!=='on')return{k:'wait',msg:this.st==='safe'?'Bomben desarmerad':'BOOM',big:this.st==='safe'?'🎉':'💥'};const m=this.m;const parts:string[]=[];if(p===m.reader)parts.push(m.rule);if(p===m.wiresFor)parts.push(`Trådar från vänster: ${m.wires.join(', ')}`);if(p===m.cutter)return{k:'choice',key:'c'+this.i,prompt:`Du klipper. ${parts.join(' ')} Prata med de andra.`,opts:m.wires.map((w:string)=>({id:w,label:w}))};return{k:'wait',msg:parts.length?'Berätta högt':'Hjälp till att läsa tv:n',sub:parts.join(' · ')||'Serienumret står på tv:n',big:'🧨',key:'r'+this.i}}}
