@@ -14,7 +14,7 @@ const kat=(q:any)=>KAT[q.cat]||q.cat;
 const KATS=(()=>{const m:Record<string,number>={};for(const q of QUIZ as any[])m[kat(q)]=(m[kat(q)]||0)+1;return m})();
 const ämnen=(n:number)=>shuffle(Object.keys(KATS).filter(k=>KATS[k]>=12&&k!=='Blandat')).slice(0,n);
 const frågor=(api:any,k:string,n:number)=>api.used('quiz',n,QUIZ.length,(i:number)=>kat((QUIZ as any)[i])===k).map((i:number)=>{const q=(QUIZ as any)[i];return{q:q.q,a:q.a,o:shuffle([q.a,...q.w])}});
-const Rad=({show,cls,sub}:any)=><div className="srad">{show.players.map((p:any)=><span key={p.id} className={cls(p)||''} style={{'--c':p.color} as any}><Av p={p}/><b>{p.name}</b>{sub&&<em>{sub(p)}</em>}</span>)}</div>;
+const Rad=({show,cls,sub}:any)=><div className={'srad'+(show.players.length>7?' trångt':'')}>{show.players.map((p:any)=><span key={p.id} className={cls(p)||''} style={{'--c':p.color} as any}><Av p={p}/><b>{p.name}</b>{sub&&<em>{sub(p)}</em>}</span>)}</div>;
 const poäng=(api:any)=>(p:any)=>kr(api.raw(p.id)||0);
 
 // — Jeopardy: välj ruta, tryck först, svara rätt —
