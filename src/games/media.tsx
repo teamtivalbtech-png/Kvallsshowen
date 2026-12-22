@@ -118,6 +118,23 @@ function Yt({g}:any){const box=useRef<HTMLDivElement>(null),c=g.cur;const[on,set
  const sound=()=>{try{Y.sound=true;Y.p.unMute();Y.p.setVolume(70);Y.p.playVideo();setM(false)}catch{}};
  useEffect(()=>{if(!muted)return;window.addEventListener('pointerdown',sound);window.addEventListener('keydown',sound);return()=>{window.removeEventListener('pointerdown',sound);window.removeEventListener('keydown',sound)}},[muted]);
  return <><div className="yt" ref={box}/>{muted&&<div className="big vsound">🔊 Tryck på videon för ljud</div>}{!on&&!g.ready&&<div className="vload">Laddar klippet…</div>}</>}
+/** Riktig resefilm i helskärm till På spåret, utan ljud. Filmen täcks tills den rullar på rätt ställe, så att YouTubes titel aldrig syns. */
+export function ResaVid({id,s,fart=1.5,onLive,onFail}:any){const box=useRef<HTMLDivElement>(null);const cb=useRef<any>({});cb.current={onLive,onFail,fart};
+ useEffect(()=>{let live=true,klar=false,sökt=0,rullat=0,t0=Date.now(),knuff=0,mål=0;
+  const göm=()=>{try{Y.p?.pauseVideo?.()}catch{}if(Y.box){Y.box.style.display='none';Y.box.classList.remove('live','resa')}document.documentElement.classList.remove('vidon')};
+  const fel=()=>{if(!live||klar)return;live=false;clearInterval(t);göm();cb.current.onFail?.(!Y.p)};
+  const plats=()=>{if(!Y.box||!box.current)return;const r=box.current.getBoundingClientRect();document.documentElement.classList.add('vidon');Y.box.classList.add('resa');Object.assign(Y.box.style,{display:'block',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});const f=Y.box.querySelector('iframe') as HTMLIFrameElement|null;if(f){const H=r.height+190,W=Math.max(r.width,H*16/9);Object.assign(f.style,{width:W+'px',height:H+'px',left:(r.width-W)/2+'px',top:(r.height-H)/2+'px'})}};
+  let redo=false;Y.err=fel;yt().then(ytPlayer).then((p:any)=>{if(!live)return;Y.box.classList.remove('live','tap');plats();try{p.mute?.()}catch{}Y.cb=(n:number)=>{if(!live)return;if(n===0){p.seekTo(Math.max(0,(p.getDuration?.()||100)*.1),true);p.playVideo()}else if(n===2&&!isBg())p.playVideo()};p.loadVideoById({videoId:id,startSeconds:0});redo=true;t0=Date.now()}).catch(()=>{});
+  const t=setInterval(()=>{if(isBg()){t0+=150;return}const w=Date.now()-t0;if(!redo){if(w>6500)fel();return}const p=Y.p;plats();const ps=p.getPlayerState?.(),nu=p.getCurrentTime?.()||0,dur=p.getDuration?.()||0;
+   if(!klar&&w>14000){fel();return}
+   if(ps!==1&&ps!==3&&w>2500&&Date.now()-knuff>2500){knuff=Date.now();try{p.mute?.();p.playVideo()}catch{}}
+   if(ps!==1){rullat=0;return}
+   if(!sökt){if(dur<20)return;sökt=1;mål=Math.max(8,dur*s);p.seekTo(mål,true);try{p.setPlaybackRate?.(cb.current.fart)}catch{}return}
+   if(nu<mål)return;rullat=rullat||Date.now();
+   if(!klar&&Date.now()-rullat>(lead?3900:1500)){klar=true;Y.box?.classList.add('live');cb.current.onLive?.()}},150);
+  return()=>{live=false;clearInterval(t);Y.cb=null;Y.err=null;göm()}},[id]);
+ useEffect(()=>{try{Y.p?.setPlaybackRate?.(fart)}catch{}},[fart]);
+ return <div className="spvid" ref={box}/>}
 export const NextTv=({g,show}:any)=>{const c=g.cur;if(c.text||c.emoji)return <Stage kicker={`Klippkampen ${g.idx+1}/${g.items.length}`} title={c.t}>{c.emoji&&<div className="emoji e3">{c.emoji}</div>}<Opts g={g} list={g.o} right={g.phase==='reveal'?c.a:null}/><Answered g={g} show={show}/></Stage>;return <div className="nx"><div className="vid" key={g.idx}>{g.fallback?<div className="vfb">Videon kunde inte spelas</div>:c.file?<Vf g={g}/>:<Yt g={g}/>}{g.ready&&g.phase==='q'&&<div className="frz on">{g.pr}</div>}{c.by&&<small className="vby">Klipp: {c.by}</small>}</div><Stage kicker={`${g.kick} ${g.idx+1}/${g.items.length}`} title={c.t}>{g.ready?<Opts g={g} list={g.o} right={g.phase==='reveal'?c.a:null}/>:<p className="lead">Titta noga. Klippet stannar snart.</p>}<Answered g={g} show={show}/></Stage></div>};
 const km=(a:number,b:number,c:number,d:number)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
 const mx=(lng:number)=>(lng+180)/360*100,my=(lat:number)=>(85-lat)/145*100;
