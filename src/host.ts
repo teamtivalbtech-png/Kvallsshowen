@@ -15,6 +15,8 @@ function browser(text:string,n:number){try{const s=window.speechSynthesis;if(!s)
 function file(src:string,text:string,n:number,next:()=>void){let moved=false;const go=()=>{if(moved||n!==token)return;moved=true;next()};const to=setTimeout(go,src.startsWith('/voice')?2500:7000);au.oncanplay=()=>{clearTimeout(to);if(n!==token||moved)return;moved=true;wire();au.play().catch(()=>{moved=false;go()})};au.onended=()=>done(n);au.onerror=()=>{clearTimeout(to);go()};au.src=src;au.load()}
 export function unlockVoice(){try{au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';au.play().catch(()=>{});const s=window.speechSynthesis;if(s){const u=new SpeechSynthesisUtterance(' ');u.volume=0;s.speak(u)}}catch{}}
 /** text visas i pratbubblan. spoken är det som läses upp; utan namn kan det spelas in i förväg. */
+/** Kort utrop mitt i ett spel. Hörs bara när repliken är inspelad. */
+export function ropa(l:string[]){const k=l.filter(t=>have.has(hash(t)));if(k.length)say(k[Math.random()*k.length|0])}
 export function say(text:string,spoken=text){if(new URLSearchParams(location.search).has('fast')||isBg())return;const n=++token;hostState.text=text;hostState.talking=true;emit();meter();snd.duck(true);songDuck(true);try{au?.pause();window.speechSynthesis?.cancel()}catch{}
   setTimeout(()=>done(n),30000);if(have.has(hash(spoken)))file(`/voice/${hash(spoken)}.mp3`,spoken,n,()=>done(n));else setTimeout(()=>done(n),Math.min(6000,1200+text.length*55))}
 /** Tystar Sixten direkt, till exempel när spelledaren hoppar över introt. */

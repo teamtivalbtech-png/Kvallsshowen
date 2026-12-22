@@ -5,19 +5,19 @@ class Snd{
   mg:GainNode|null=null;ducked=false;level=1;token=0;
   ramp(v:number,s:number){if(!this.mg||!this.ctx)return;this.fading=Date.now()+s*1000+200;const g=this.mg.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v,t+s)}
   /** Tvärt slut utan toning, för spel där tystnaden är signalen. */
-  cut(){this.want=null;this.token++;clearInterval(this.timer);this.timer=0;this.cur=null;if(this.mg&&this.ctx){const g=this.mg.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.03)}}
+  cut(){this.want=null;this.token++;clearInterval(this.timer);this.timer=0;this.cur=null;{const gl=this.src;this.src=null;if(gl)try{gl.stop((this.ctx?.currentTime||0)+.05)}catch{}}if(this.mg&&this.ctx){const g=this.mg.gain,t=this.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.03)}}
   duck(on:boolean){this.ducked=on;if(this.cur)this.ramp(on?.25:.9,.35)}
-  unlock(){if(!this.ctx){this.ctx=new (window.AudioContext||(window as any).webkitAudioContext)();this.master=this.ctx.createGain();this.master.gain.value=.5;const c=this.ctx.createDynamicsCompressor();this.master.connect(c);c.connect(this.ctx.destination);this.mg=this.ctx.createGain();this.mg.gain.value=0;this.mg.connect(this.master)}if(!isBg())this.ctx.resume();this.on=true;if(this.want)this.music(this.want);if(!this.guard)this.guard=setInterval(()=>this.heal(),1500)}
-  guard:any=0;fading=0;
+  unlock(){if(!this.ctx){this.ctx=new (window.AudioContext||(window as any).webkitAudioContext)();this.master=this.ctx.createGain();this.master.gain.value=.5;const c=this.ctx.createDynamicsCompressor();this.master.connect(c);c.connect(this.ctx.destination);this.mg=this.ctx.createGain();this.mg.gain.value=0;this.mg.connect(this.master)}if(!isBg())this.ctx.resume();this.on=true;if(this.want)this.music(this.want);if(!this.redo){this.redo=true;setTimeout(()=>this.förbered(),600)}if(!this.guard)this.guard=setInterval(()=>this.heal(),1500)}
+  guard:any=0;fading=0;redo=false;
   /** Tv-apparater kan pausa ljudmotorn när en video spelar. Väck den och fortsätt musiken. */
   beat=0;
   heal(){const c=this.ctx;if(!c)return;if(isBg()){if(c.state==='running')c.suspend().catch(()=>{});return}if(c.state!=='running'){c.resume().catch(()=>{});this.beat=Date.now();return}
     // Skyddsnät: har musikslingan stannat eller försvunnit startas den om med mjuk upptoning.
-    if(this.want&&this.bar[this.want]&&Date.now()>this.fading+1500&&((this.cur&&Date.now()-this.beat>2500)||(!this.cur&&Date.now()-this.beat>4000))){console.warn('musik startas om');const n=this.want;clearInterval(this.timer);this.timer=0;this.cur=null;this.music(n);return}if(this.cur&&this.bar[this.cur]){if(this.next<c.currentTime-1)this.next=c.currentTime+.05;const want=this.ducked?.25:.9;if(this.mg&&Math.abs(this.mg.gain.value-want)>.05&&Date.now()>this.fading)this.ramp(want,1.2)}}
-  tone(f:number,t:number,d:number,type:OscillatorType='sine',v=.2,dest?:AudioNode){if(!this.ctx)return;const o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(dest||this.master!);o.start(t);o.stop(t+d+.02)}
+    if(this.want&&this.bar[this.want]&&Date.now()>this.fading+1500&&((this.cur&&!this.src&&(!this.timer||Date.now()-this.beat>2500))||(!this.cur&&Date.now()-this.beat>4000))){console.warn('musik startas om');const n=this.want;this.stopp();this.cur=null;this.music(n);return}if(this.cur&&this.bar[this.cur]){const want=this.ducked?.25:.9;if(this.mg&&Math.abs(this.mg.gain.value-want)>.05&&Date.now()>this.fading)this.ramp(want,1.2)}}
+  tone(f:number,t:number,d:number,type:OscillatorType='sine',v=.2,dest?:AudioNode){const c=dest?.context||this.ctx;if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(dest||this.master!);o.start(t);o.stop(t+d+.02)}
   nb:AudioBuffer|null=null;
   /** Samma brusbuffert återanvänds. En ny för varje hi-hat gav mycket skräp för minnet på en svag tv. */
-  noise(t:number,d:number,v=.15,hp=2000,dest?:AudioNode){const c=this.ctx;if(!c)return;if(!this.nb){const n=c.sampleRate*3|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;this.nb=b}const s=c.createBufferSource();s.buffer=this.nb;const f=c.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const g=c.createGain();g.gain.setValueAtTime(v,t);g.gain.linearRampToValueAtTime(0,t+d);s.connect(f);f.connect(g);g.connect(dest||this.master!);s.start(t,Math.random()*(3-Math.min(2.9,d)),d+.01)}
+  noise(t:number,d:number,v=.15,hp=2000,dest?:AudioNode){const c=dest?.context||this.ctx;if(!c)return;if(!this.nb){const n=c.sampleRate*3|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;this.nb=b}const s=c.createBufferSource();s.buffer=this.nb;const f=c.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const g=c.createGain();g.gain.setValueAtTime(v,t);g.gain.linearRampToValueAtTime(0,t+d);s.connect(f);f.connect(g);g.connect(dest||this.master!);s.start(t,Math.random()*(3-Math.min(2.9,d)),d+.01)}
   sfx(n:string){if(!this.ctx)return;const t=this.ctx.currentTime;const seq=(a:number[],s=.09,ty:OscillatorType='triangle',v=.22)=>a.forEach((f,i)=>this.tone(f,t+i*s,s*2.2,ty,v));
     const M:any={join:()=>seq([523,784],.07),tick:()=>this.tone(1100,t,.05,'square',.06),correct:()=>seq([523,659,784,1047]),wrong:()=>seq([233,175],.16,'sawtooth',.16),buzz:()=>this.tone(140,t,.35,'sawtooth',.3),
       stinger:()=>{seq([392,523,659,880],.11,'sawtooth',.14);this.noise(t+.4,.5,.1)},fanfare:()=>{seq([523,523,523,698,880,1047],.13,'sawtooth',.14);this.noise(t+.7,.8,.1)},reveal:()=>seq([659,880,1319],.08),
@@ -26,11 +26,27 @@ class Snd{
       goal:()=>{this.noise(t,2.2,.12,500);this.noise(t+.1,1.6,.09,1400);seq([523,659,784,1047,1319],.11,'sawtooth',.13)},siren:()=>{for(let i=0;i<4;i++)this.tone(i%2?620:880,t+i*.16,.17,'sawtooth',.13)},ring:()=>{for(let k=0;k<2;k++)for(let i=0;i<16;i++)this.tone(i%2?1480:1180,t+k*1.25+i*.05,.055,'square',.07)},drum:()=>{for(let i=0;i<40;i++)this.noise(t+i*.06,.05,.05+i*.004,700)},train:()=>{[[311,392,466],[311,392,466]].forEach((c,k)=>c.forEach(f=>this.tone(f,t+k*.42,k?.9:.28,'sawtooth',.07)))},brake:()=>{for(let i=0;i<7;i++)this.tone(2100-i*70,t+i*.09,.12,'sawtooth',.05);this.noise(t,.8,.16,2200)},swoosh:()=>{this.noise(t,.22,.12,900);this.noise(t+.05,.18,.09,2600)}};
     M[n]?.()}
   bar:Record<string,any>={lobby:{bpm:112,ch:[[220,261,329],[174,220,261],[130,164,196],[196,246,293]],bass:[55,43.6,32.7,49]},tense:{bpm:92,ch:[[220,261,311],[207,261,311]],bass:[55,51.9]},action:{bpm:138,ch:[[196,233,293],[174,207,261],[155,196,233],[174,220,261]],bass:[49,43.6,38.9,43.6]},reveal:{bpm:76,ch:[[261,329,392],[220,261,329],[174,220,261],[196,246,293]],bass:[65.4,55,43.6,49]}};
-  music(n:string|null){this.want=n;if(n===this.cur)return;const old=this.timer,was=this.cur,tk=++this.token;this.cur=null;
-    const start=()=>{if(tk!==this.token)return;clearInterval(this.timer);this.timer=0;this.cur=n;if(!n||!this.ctx||!this.bar[n])return;this.step=0;this.next=this.ctx.currentTime+.05;this.ramp(this.ducked?.25:.9,1.4);const dest=this.mg!;
-      this.timer=setInterval(()=>{this.beat=Date.now();const b=this.bar[n],c=this.ctx!;const s=60/b.bpm/4;try{while(this.next<c.currentTime+.25){const i=this.step%16,bi=(this.step>>4)%b.ch.length,t=this.next;
-        if(i%4===0)this.tone(i%8?b.bass[bi]*1.5:b.bass[bi],t,.3,'triangle',.3,dest);if(i%8===0)b.ch[bi].forEach((f:number)=>this.tone(f,t,.5,'sine',.045,dest));if([3,6,11,14].includes(i))this.tone(b.ch[bi][(i>>1)%3]*2,t,.12,'triangle',.05,dest);if(i%2===0)this.noise(t,.03,.025,7000,dest);if(i%8===4)this.noise(t,.1,.05,1200,dest);this.next+=s;this.step++}}catch(e){console.warn(e);this.next=c.currentTime+.1}},60)};
-    if(was&&old){this.ramp(0,1);setTimeout(start,1050)}else start()}
+  /** Hela slingan räknas ut i förväg och loopas av ljudmotorn. Då hackar musiken inte ens när tv:n har fullt upp med annat. */
+  loops:Record<string,Promise<AudioBuffer>|undefined>={};src:AudioBufferSourceNode|null=null;
+  slinga(n:string){return this.loops[n]||=(async()=>{const b=this.bar[n],sr=this.ctx!.sampleRate,s=60/b.bpm/4,steg=b.ch.length*16,L=Math.round(s*steg*sr);const O=(window as any).OfflineAudioContext||(window as any).webkitOfflineAudioContext;const o:OfflineAudioContext=new O(1,L*2,sr);
+    for(let k=0;k<steg*2;k++){this.steget(b,k%steg,k*L/sr/steg,o.destination);if(k%16===15)await new Promise(r=>setTimeout(r,0))}
+    const hel=await new Promise<AudioBuffer>((ok,nej)=>{o.oncomplete=e=>ok(e.renderedBuffer);const p:any=o.startRendering();p?.catch?.(nej)});
+    // Andra varvet används, så att efterklangen från slutet ligger kvar i början och skarven inte hörs.
+    const ut=this.ctx!.createBuffer(1,L,sr);ut.getChannelData(0).set(hel.getChannelData(0).subarray(L,L*2));return ut})()}
+  steget(b:any,step:number,t:number,dest:AudioNode){const i=step%16,bi=(step>>4)%b.ch.length;
+    if(i%4===0)this.tone(i%8?b.bass[bi]*1.5:b.bass[bi],t,.3,'triangle',.3,dest);if(i%8===0)b.ch[bi].forEach((f:number)=>this.tone(f,t,.5,'sine',.045,dest));if([3,6,11,14].includes(i))this.tone(b.ch[bi][(i>>1)%3]*2,t,.12,'triangle',.05,dest);if(i%2===0)this.noise(t,.03,.025,7000,dest);if(i%8===4)this.noise(t,.1,.05,1200,dest)}
+  /** Räknar ut alla slingor en i taget i lugn och ro. */
+  async förbered(){for(const n of ['lobby','tense','action','reveal'])try{await this.slinga(n);await new Promise(r=>setTimeout(r,300))}catch{this.loops[n]=undefined;this.gammal=true;return}}
+  gammal=false;
+  stopp(){try{this.src?.stop()}catch{}try{this.src?.disconnect()}catch{}this.src=null;clearInterval(this.timer);this.timer=0}
+  music(n:string|null){this.want=n;if(n===this.cur)return;const was=this.cur,tk=++this.token;this.cur=null;
+    const start=()=>{if(tk!==this.token)return;this.stopp();if(!n||!this.ctx||!this.bar[n]){this.cur=n;return}
+      const c=this.ctx,upp=()=>{this.cur=n;this.beat=Date.now();this.ramp(this.ducked?.25:.9,1.4)};
+      if(this.gammal){upp();this.takt(n);return}
+      this.beat=Date.now()+8000;this.slinga(n).then(buf=>{if(tk!==this.token)return;const s=c.createBufferSource();s.buffer=buf;s.loop=true;s.connect(this.mg!);s.start(c.currentTime+.03);this.src=s;upp()}).catch(()=>{this.loops[n]=undefined;this.gammal=true;if(tk===this.token){upp();this.takt(n)}})};
+    if(was&&(this.src||this.timer)){this.ramp(0,1);setTimeout(start,1050)}else start()}
+  /** Reserv för tv-apparater som inte kan räkna ut slingan i förväg. */
+  takt(n:string){this.step=0;this.next=this.ctx!.currentTime+.05;const dest=this.mg!,b=this.bar[n],s=60/b.bpm/4;const gå=()=>{this.beat=Date.now();const c=this.ctx!;try{if(this.next<c.currentTime)this.next=c.currentTime+.05;while(this.next<c.currentTime+.9){this.steget(b,this.step%(b.ch.length*16),this.next,dest);this.next+=s;this.step++}}catch(e){console.warn(e);this.next=c.currentTime+.1}};gå();this.timer=setInterval(gå,120)}
 }
 export const snd=new Snd();
 onBg(h=>{const c=snd.ctx;if(!c)return;if(h)c.suspend().catch(()=>{});else{snd.beat=Date.now();snd.fading=Date.now();c.resume().catch(()=>{})}});

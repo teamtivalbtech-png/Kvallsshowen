@@ -16,12 +16,13 @@ for f in glob.glob('src/games/*.tsx'):
 c=open('src/content/maffia.ts').read()
 for m in re.finditer(r"^\{i:'.*?d:\[(.*)\]\},$",c,re.M):lines.append(' '.join(re.findall(r"'([^']*)'",m.group(1))))
 lines+=re.findall(r"t:'((?:Dags|Diskussion)[^']*)'",c)
+lines+=re.findall(r"'([^']+)'",'\n'.join(l for l in open('src/content/rop.ts').read().split('\n') if not l.startswith('//')))
 seen=[]
 for l in lines:
     if l not in seen and h(l) not in v:seen.append(l)
 out=['''# Beställning till Kvällsshowen: nya röster
 
-Spelen har fått sina riktiga namn, så de här replikerna behöver spelas in på nytt. Lägg in dem i repot `teamtivalbtech-png/Kvallsshowen` på grenen `main`.
+De här replikerna saknar röst. Lägg in dem i repot `teamtivalbtech-png/Kvallsshowen` på grenen `main`.
 
 Röst: ElevenLabs, modell `elevenlabs_v4_turbo`, röstpreset Callum (`858499d9-fef5-40e1-bc29-b4dc661dc283`), standardinställningar via Higgsfield. Svenska, men spelnamnen sägs på originalspråket.
 

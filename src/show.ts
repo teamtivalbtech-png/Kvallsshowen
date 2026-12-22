@@ -123,7 +123,7 @@ export class Show{
     const q:string[]=[];ids.filter(i=>i!=='allin').forEach((g,i)=>{q.push(g);if((i+1)%3===0)q.push('duel')});if(q[q.length-1]==='duel')q.pop();this.queue=[...q,'missions','allin'];this.qi=0;this.save();this.intro(this.queue[0]);
   }
   intro(id:string){
-    const d=byId(id);if(!d){if(this.match&&++this.qi<this.queue.length)return this.intro(this.queue[this.qi]);return this.match?this.reveal():this.toLobby()}this.clear();this.def=d;this.stage='intro';this.inst=null;snd.music(null);snd.sfx('stinger');
+    const d=byId(id);if(!d){if(this.match&&++this.qi<this.queue.length)return this.intro(this.queue[this.qi]);return this.match?this.reveal():this.toLobby()}this.clear();if(id==='duck')setTimeout(()=>import('./games/duck3d').catch(()=>{}),1500);this.def=d;this.stage='intro';this.inst=null;snd.music(null);snd.sfx('stinger');
     const n=this.players.filter(p=>p.connected&&!p.bot).length;
     if(this.match&&n===0&&this.players.some(p=>!p.bot)){this.timers.push(setTimeout(()=>{if(this.stage==='intro'&&this.match)this.intro(id)},2500));this.bump();return}
     if(n<(d.humans||1)){const m=`${d.title} kräver minst ${d.humans} riktiga personer.`;if(this.match){this.qi++;if(this.qi<this.queue.length)return this.intro(this.queue[this.qi]);return this.reveal()}this.toLobby();say(m);return}

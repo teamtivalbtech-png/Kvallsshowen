@@ -1,4 +1,4 @@
-import React from 'react';import {Av,Canvas,Stage,shuffle,nameOf,norm} from './base';import {ahead} from './action';import {useTick,rnd,clamp,lev} from './hjalp';
+import {ropa} from '../host';import {ROP} from '../content/rop';import React from 'react';import {Av,Canvas,Stage,shuffle,nameOf,norm} from './base';import {ahead} from './action';import {useTick,rnd,clamp,lev} from './hjalp';
 import {QUIZ,HARD} from '../content/quiz';import {RESOR,Resa} from '../content/resor';import {ResaVid} from './media';import {level} from '../lite';import {FRASER,Mal} from '../content/show';
 // Sex tv-program: Jeopardy, Lyckohjulet, Deal or No Deal, På spåret, The Chase och The Floor.
 const kr=(n:number)=>Math.round(n).toLocaleString('sv-SE');
@@ -26,7 +26,7 @@ class Jeop{
   get c(){return this.b[this.i]}
   get ans(){return this.step==='insats'?this.ins:this.fsv}
  /** Final: alla satsar i hemlighet och får samma svåra fråga. */
- final(){if(this.fq)return;const i=this.api.used('hard',1,HARD.length)[0],q=(HARD as any)[i];this.fq={q:q.q,a:q.a,o:shuffle([q.a,...q.w])};this.step='insats';this.api.sfx('fanfare');this.api.countdown(20000,()=>this.ffråga());this.api.refresh()}
+ final(){if(this.fq)return;const i=this.api.used('hard',1,HARD.length)[0],q=(HARD as any)[i];this.fq={q:q.q,a:q.a,o:shuffle([q.a,...q.w])};this.step='insats';this.api.sfx('fanfare');ropa(ROP.final);this.api.countdown(20000,()=>this.ffråga());this.api.refresh()}
  tak(p:string){return Math.max(500,this.api.raw(p)||0)}
  ffråga(){if(this.step!=='insats')return;this.step='final';this.api.sfx('swoosh');this.api.countdown(22000,()=>this.fslut());this.api.refresh()}
  fslut(){if(this.step!=='final')return;this.api.stopCountdown();this.step='fslut';for(const p of this.api.players()){const s=this.ins[p.id]?.v||0,ok=this.fsv[p.id]?.v===this.fq.a;if(ok)this.api.award(p.id,s);else{const f=Math.min(s,Math.max(0,this.api.raw(p.id)||0));if(this.ins[p.id])this.ins[p.id].v=f;if(f)this.api.award(p.id,-f)}if(this.fsv[p.id])this.fsv[p.id].ok=ok}this.api.sfx('reveal');this.api.after(7500,()=>this.api.end());this.api.refresh()}
@@ -76,7 +76,7 @@ class Hjul{
   start(){this.api.music('game');const n=this.api.online().length;this.ord=shuffle(this.api.online().map((p:any)=>p.id));const i=this.api.used('fras',this.api.n(n>5?2:3),FRASER.length);this.fr=i.map((k:number)=>FRASER[k]);this.ti=-1;this.nästa()}
   get p(){return this.ord[this.ti]}
   /** Den som leder får en egen fras med de vanligaste bokstäverna givna. */
- bonusrunda(){const l=this.api.online().filter((p:any)=>(this.api.raw(p.id)||0)>0).sort((a:any,b:any)=>this.api.raw(b.id)-this.api.raw(a.id))[0];if(!l)return this.api.end();this.bon=l.id;this.r=this.fr.length;const i=this.api.used('fras',1,FRASER.length)[0];this.fr.push(FRASER[i]);this.f=this.fr[this.r];this.hit=new Set('RSTLNEAO');this.cash={};this.fb={};this.fel={};this.vinst='';this.senast='';this.step='sista';this.api.sfx('fanfare');this.api.countdown(30000,()=>this.klar(''));this.api.refresh()}
+ bonusrunda(){const l=this.api.online().filter((p:any)=>(this.api.raw(p.id)||0)>0).sort((a:any,b:any)=>this.api.raw(b.id)-this.api.raw(a.id))[0];if(!l)return this.api.end();this.bon=l.id;this.r=this.fr.length;const i=this.api.used('fras',1,FRASER.length)[0];this.fr.push(FRASER[i]);this.f=this.fr[this.r];this.hit=new Set('RSTLNEAO');this.cash={};this.fb={};this.fel={};this.vinst='';this.senast='';this.step='sista';this.api.sfx('fanfare');ropa(ROP.bonus);this.api.countdown(30000,()=>this.klar(''));this.api.refresh()}
  nästa(){this.r++;if(this.bon)return this.api.end();if(this.r>=this.fr.length)return this.bonusrunda();this.f=this.fr[this.r];this.hit=new Set();this.cash={};this.fb={};this.fel={};this.vinst='';this.tur=0;this.senast='';this.api.sfx('swoosh');this.byt()}
   get dolda(){return new Set([...this.f.t.toUpperCase().replace(/ /g,'')].filter((c:string)=>!this.hit.has(c)))}
   visad(c:string){return c===' '||this.hit.has(c)||this.step==='klar'}
@@ -107,7 +107,7 @@ class Hjul{
 }
 function HjulTv({g,show}:any){const R=rader(g.f.t),n=nameOf(show,g.p);return <div className="sh hjul"><div className="shk"><b>{g.bon?'Bonusrundan':`Lyckohjulet ${g.r+1}/${g.fr.length}`}</b><span>{g.f.c}</span></div>
   <div className="hbo" key={g.r}>{R.map((r:string,i:number)=><div key={i}>{[...r].map((c,k)=>c===' '?<u key={k}/>:<i key={k} className={(g.visad(c)?'vis ':'')+(g.senast===c&&g.step==='visa'?'nyss':'')} style={{animationDelay:(g.step==='klar'?(i*8+k)*.03:0)+'s'}}>{g.visad(c)?c:''}</i>)}</div>)}</div>
-  <div className="hw"><Canvas draw={g.draw}/></div>
+  <div className="hw"><Canvas draw={g.draw} stilla={()=>g.step==='hjul'?'':'s'+g.vinkel(0).toFixed(3)}/></div>
   <div className="hinfo" key={g.step+g.tur+g.snurr}>{g.step==='klar'?<h2>{g.vinst?`${namn(g.api,g.vinst)} löste frasen!`:'Ingen löste frasen'}</h2>:g.step==='sista'?<h2>{g.bon?`${namn(g.api,g.bon)} spelar om 2 000 poäng!`:'Sista chansen! Alla får gissa på telefonen.'}</h2>:g.step==='aj'||g.step==='visa'?<h2 className={g.step==='visa'&&g.antal?'bra':'aj'}>{g.msg}</h2>:<><h2><Av p={n}/> {n?.name}</h2><p>{g.step==='snurra'?'snurrar på hjulet':g.step==='hjul'?'håller tummarna':`väljer en bokstav för ${HJUL[g.seg]} styck`}</p></>}{Object.keys(g.fel).length>0&&g.step!=='klar'&&<small>Finns inte: {Object.keys(g.fel).join(' ')}</small>}</div>
   <Rad show={show} cls={(p:any)=>g.step!=='klar'&&g.step!=='sista'&&p.id===g.p?'on':g.vinst===p.id?'bra':''} sub={(p:any)=>kr(g.cash[p.id]||0)}/></div>}
 
@@ -127,7 +127,7 @@ class Deal{
   välj(){this.step='valj';this.nu=-1;this.n++;this.api.countdown(10000,()=>this.öppna(ett(this.stängda())));this.api.refresh()}
   öppna(i:number){if(this.step!=='valj'||!this.stängda().includes(i))return;this.api.stopCountdown();this.step='lyfter';this.nu=i;this.api.sfx('swoosh');this.api.refresh();this.api.after(1100,()=>{this.step='oppnad';this.öppen.push(i);this.kvar--;this.api.sfx(this.box[i]>=1000?'wrong':'coin');this.api.refresh();this.api.after(this.box[i]>=1000?2300:1500,()=>{this.vidare();if(this.kvar>0)this.välj();else this.ring()})})}
   värden(){return[...this.stängda(),this.egen].map(i=>this.box[i])}
-  ring(){this.step='ring';this.api.sfx('ring');this.api.refresh();this.api.after(2600,()=>{const v=this.värden(),e=v.reduce((a,b)=>a+b,0)/v.length*BUD[this.r];this.bud=Math.max(1,e>=1000?Math.round(e/50)*50:e>=100?Math.round(e/10)*10:Math.round(e));this.step='bud';this.val={};this.nya=[];this.api.countdown(17000,()=>this.räkna());this.api.refresh()})}
+  ring(){this.step='ring';ropa(ROP.bank);this.api.sfx('ring');this.api.refresh();this.api.after(2600,()=>{const v=this.värden(),e=v.reduce((a,b)=>a+b,0)/v.length*BUD[this.r];this.bud=Math.max(1,e>=1000?Math.round(e/50)*50:e>=100?Math.round(e/10)*10:Math.round(e));this.step='bud';this.val={};this.nya=[];this.api.countdown(17000,()=>this.räkna());this.api.refresh()})}
   räkna(){if(this.step!=='bud')return;this.api.stopCountdown();this.step='svar';for(const p of this.ord)if(this.såld[p]==null&&this.val[p]==='deal'){this.såld[p]=this.bud;this.nya.push(p);this.api.award(p,this.bud)}this.api.sfx(this.nya.length?'fanfare':'boom');this.api.refresh();this.api.after(4200,()=>{this.r++;if(!this.spelar().length||this.r>=OPP.length)this.slut();else{if(this.såld[this.p]!=null||!inne(this.api,this.p))this.vidare();this.runda()}})}
   slut(){this.step='trumma';this.api.sfx('drum');this.api.refresh();this.api.after(2600,()=>{const v=this.box[this.egen];this.step='slut';for(const p of this.ord)if(this.såld[p]==null)this.api.award(p,v);this.api.sfx(v>=500?'fanfare':'wrong');this.api.refresh();this.api.after(7500,()=>this.api.end())})}
   timeUp(){if(this.step==='slut')this.api.end()}
@@ -164,7 +164,7 @@ class Spar{
  följd(){const f=this.m.f;if(this.step!=='facit'||!f)return this.resa();this.step='fraga';this.fsv={};this.fq={q:f[0],a:f[1],o:shuffle(f.slice(1))};this.api.sfx('swoosh');this.api.countdown(15000,()=>this.fklar());this.api.refresh()}
  fklar(){if(this.step!=='fraga')return;this.api.stopCountdown();this.step='fsvar';for(const p in this.fsv)if(this.fsv[p].v===this.fq.a){this.fsv[p].s=300;this.api.award(p,300);this.rättf[p]=(this.rättf[p]||0)+1}this.api.sfx('reveal');this.api.after(4500,()=>this.resa());this.api.refresh()}
  rättf:any={};
- resa(){this.r++;if(this.r>=this.mål.length)return this.api.end();this.br={};this.l=0;this.byten=0;this.api.sfx('train');this.avgång()}
+ resa(){this.r++;if(this.r>=this.mål.length)return this.api.end();this.br={};this.l=0;this.byten=0;this.api.sfx('train');this.avgång();ropa(ROP.avgang)}
  /** Tåget står i tunneln tills filmen rullar. Går klippet inte att visa tas nästa klipp eller ett annat resmål. */
  avgång(){this.live=false;this.plats=this.m.s??(.18+Math.random()*.5);const död=döda();const i=this.m.v.findIndex(x=>!död.has(x));this.vid=this.utan?'':this.m.v[Math.max(0,i)];this.step='vanta';this.api.refresh();if(!this.vid)return this.kör();const r=this.r,v=this.vid;this.api.after(19000,()=>{if(this.r===r&&this.vid===v&&this.step==='vanta')this.kör()})}
  kör(){if(this.step!=='vanta')return;this.step='led';this.led()}
@@ -178,7 +178,7 @@ class Spar{
     if(!b||b.t!=null||this.step==='facit')return;b.t=d.a.slice(0,40);this.api.sfx('tick');this.api.refresh();this.koll()}
   koll(){if(this.step!=='led'&&this.step!=='skriv')return;const o=this.api.online();if(o.length&&o.every((p:any)=>this.br[p.id]?.t!=null))this.api.after(900,()=>{if(this.step!=='facit'&&this.api.online().every((p:any)=>this.br[p.id]?.t!=null))this.facit()});else if(this.step==='skriv'&&Object.values(this.br).every((b:any)=>b.t!=null))this.facit()}
   tick(){if(this.step!=='led')return;const n=this.api.now();let k=false;for(const b of Object.values(this.br) as any[])if(b.t==null&&n-b.at>25000){b.t='';k=true}if(k){this.api.refresh();this.koll()}}
-  facit(){if(this.step!=='led'&&this.step!=='skriv')return;this.api.stopCountdown();this.step='facit';let ok=false;for(const[p,b] of Object.entries(this.br) as any){b.ok=rättMål(this.m,b.t||'');if(b.ok){ok=true;b.s=SP[b.l];this.api.award(p,b.s)}}this.api.sfx(ok?'fanfare':'reveal');this.api.after(6500,()=>this.följd());this.api.refresh()}
+  facit(){if(this.step!=='led'&&this.step!=='skriv')return;this.api.stopCountdown();this.step='facit';ropa(ROP.framme);let ok=false;for(const[p,b] of Object.entries(this.br) as any){b.ok=rättMål(this.m,b.t||'');if(b.ok){ok=true;b.s=SP[b.l];this.api.award(p,b.s)}}this.api.sfx(ok?'fanfare':'reveal');this.api.after(6500,()=>this.följd());this.api.refresh()}
   timeUp(){if(this.step==='facit')this.följd();else if(this.step==='fsvar')this.resa()}
   onLeave(){if(this.step==='led'||this.step==='skriv')this.koll()}
   botTick(p:string,now:number){if(this.step==='fraga'){const b=this.ba['f'+p]?.k===this.r?this.ba['f'+p]:(this.ba['f'+p]={k:this.r,at:now+rnd(2000,8000)});if(now>b.at)this.onInput(p,{a:Math.random()<.6?this.fq.a:ett(this.fq.o)});return true}if(this.step==='facit'||this.step==='fsvar'||this.step==='vanta')return true;const b=this.ba[p]?.k===this.r?this.ba[p]:(this.ba[p]={k:this.r,l:ett([1,2,2,3,3,4]),at:0});if(!this.br[p]){if(this.l>=b.l){if(!b.at)b.at=now+rnd(2000,9000);else if(now>b.at){b.at=now+rnd(2500,5000);this.onInput(p,{a:'broms'})}}}else if(this.br[p].t==null&&now>b.at)this.onInput(p,{a:Math.random()<.6?this.m.n:ett(RESOR).n});return true}
@@ -201,7 +201,7 @@ class Jakt{
   me(p:string){return this.ps.find(s=>s.id===p)}
   jagade(){return this.ps.filter(s=>s.st==='')}
   aktiva(){return this.jagade().filter(s=>inne(this.api,s.id))}
-  kör(){if(this.step!=='bud')return;this.api.stopCountdown();for(const s of this.ps)if(!s.pos){s.pos=3;s.v=1000}this.api.sfx('siren');this.step='start';this.api.refresh();this.api.after(2600,()=>this.fråga())}
+  kör(){if(this.step!=='bud')return;this.api.stopCountdown();for(const s of this.ps)if(!s.pos){s.pos=3;s.v=1000}this.api.sfx('siren');this.step='start';ropa(ROP.jakt);this.api.refresh();this.api.after(2600,()=>this.fråga())}
   fråga(){if(!this.aktiva().length)return this.klart();const i=this.api.used('quiz',1,QUIZ.length)[0],q=(QUIZ as any)[i];this.q={q:q.q,a:q.a,o:shuffle([q.a,...q.w])};this.ans={};this.n++;this.step='q';this.jr=Math.random()<.7;this.js=this.jr?q.a:ett(q.w);this.api.countdown(14000,()=>this.rätta());this.api.refresh()}
   rätta(){if(this.step!=='q')return;this.api.stopCountdown();this.step='svar';for(const s of this.jagade())if(this.ans[s.id]===this.q.a){s.pos++;s.ok++;s.hopp=this.n;if(s.pos>=HEM){s.st='hem';this.api.award(s.id,s.v)}}this.api.sfx('reveal');this.api.refresh();
     this.api.after(2300,()=>{this.step='jagar';if(this.jr){this.j++;let tog=false;for(const s of this.jagade())if(this.j>=s.pos){s.st='fast';tog=true;this.api.award(s.id,s.ok*50)}this.api.sfx(tog?'boom':'thud')}else this.api.sfx('correct');this.api.refresh();this.api.after(2200,()=>this.jagade().length?this.fråga():this.klart())})}
@@ -240,7 +240,7 @@ class Golv{
   lotta(){const l=this.lever();if(l.length<=1||this.d>=this.max)return this.slut();this.step='ljus';this.lju=0;const on=l.filter(p=>inne(this.api,p.id)),pool=on.length?on:l;const v=pool.flatMap(p=>Array(p.bot?1:3).fill(p.id));this.a=ett(v);this.b='';this.api.after(2800,()=>{this.step='valj';this.api.sfx('swoosh');this.api.countdown(14000,()=>this.mot(ett(this.grannar(this.a))));this.api.refresh()});this.api.refresh()}
   mot(id:string){if(this.step!=='valj'||!this.grannar(this.a).includes(id))return;this.api.stopCountdown();this.b=id;this.kat=this.ämne[id];this.tips={};this.kl={[this.a]:KLOCKA,[this.b]:KLOCKA};this.step='mot';this.api.sfx('fanfare');this.api.countdown(9000,()=>this.duell());this.api.refresh()}
   tippar(){return this.api.online().filter((p:any)=>p.id!==this.a&&p.id!==this.b)}
-  duell(){if(this.step!=='mot')return;this.api.stopCountdown();this.step='duell';this.ti=this.a;this.lås=0;this.ny()}
+  duell(){if(this.step!=='mot')return;this.api.stopCountdown();this.step='duell';ropa(ROP.duell);this.ti=this.a;this.lås=0;this.ny()}
   ny(){this.q=frågor(this.api,this.kat,1)[0];this.n++;this.fel='';this.rätt='';this.api.refresh()}
   tick(dt:number){this.tk=performance.now();if(this.step==='ljus'){const f=Math.floor(this.lju*9);this.lju+=dt;if(Math.floor(this.lju*9)!==f&&this.lju<2.2)this.api.sfx('tick');return}if(this.step!=='duell')return;
     if(this.rätt){this.lås-=dt;if(this.lås<=0){this.ti=this.ti===this.a?this.b:this.a;this.ny()}return}

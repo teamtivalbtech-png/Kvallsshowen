@@ -4,6 +4,9 @@ const cache=new Map<string,string|null>();
 export async function previewUrl(s:{t:string,a:string}):Promise<string|null>{
   const k=s.a+s.t;if(cache.has(k))return cache.get(k)!;
   try{const r=await fetch(`/api/song?t=${encodeURIComponent(s.t)}&a=${encodeURIComponent(s.a)}`);const j=await r.json();cache.set(k,j.url||null);return j.url||null}catch{return null}}
+/** Hämtar nästa låt i bakgrunden, så att den inte hackar i starten. */
+let varm:HTMLAudioElement|null=null;export async function varmLat(s:any){try{const u=await previewUrl(s);if(!u)return;if(!varm){varm=new Audio();varm.muted=true;varm.preload='auto'}varm.src=u;varm.load()}catch{}}
+const laddad=(a:HTMLAudioElement,ms:number)=>new Promise<void>(ok=>{if(a.readyState>=4)return ok();const f=()=>{clearTimeout(t);a.removeEventListener('canplaythrough',f);a.removeEventListener('error',f);ok()};const t=setTimeout(f,ms);a.addEventListener('canplaythrough',f);a.addEventListener('error',f)});
 const au=typeof Audio!=='undefined'?new Audio():null as any;if(au)au.preload='auto';
 export const audioState={blocked:false,sub:new Set<()=>void>()};const flag=(b:boolean)=>{audioState.blocked=b;audioState.sub.forEach(f=>f())};
 export function unlockSong(){try{au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';au.play().then(()=>flag(false)).catch(()=>{})}catch{}}
@@ -16,7 +19,7 @@ const stale=()=>new Promise<any>(()=>{});let on=0;
 const binUrl=(s:any)=>`/api/song?bin=1&t=${encodeURIComponent(s.t)}&a=${encodeURIComponent(s.a)}`;
 export async function playSong(s:any){const t=++tok;const u=await previewUrl(s);if(t!==tok)return stale();if(!u)return false;on=t;
   if(!au.paused&&au.volume>.02){leaving=true;await new Promise<void>(r=>fade(0,1800,r));leaving=false;if(t!==tok)return stale()}
-  const go=async(src:string)=>{clearInterval(fadeT);au.volume=0;au.src=src;await au.play()};
+  const go=async(src:string)=>{clearInterval(fadeT);au.volume=0;au.src=src;au.load();await laddad(au,1500);await au.play()};
   try{try{await go(u)}catch(e:any){if(e?.name==='NotAllowedError'||t!==tok)throw e;await go(binUrl(s))}
     if(t!==tok){if(on===t)au.pause();return stale()}wanted=t;leaving=false;fade(lvl(),2000);flag(false);if(isBg()){bgWas=true;au.pause()}return true}
   catch(e:any){if(t!==tok)return stale();console.warn('låt',e);if(e?.name==='NotAllowedError')flag(true);return false}}

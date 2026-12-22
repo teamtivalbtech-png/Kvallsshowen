@@ -76,3 +76,25 @@ html.nogap .plog>*{margin:.5vh .5vw}
 .bignum.lång{font-size:min(7vw,12vh);white-space:nowrap}
 .stall s{top:2.6vh;right:64%}.blside .stall s,.zs .stall s,.nx .stall s{top:-.6vh;right:58%;font-size:2.1vh}.blside .stall u,.zs .stall u,.nx .stall u{top:2.8vh;font-size:1.7vh}
 .blside .stall.många em,.zs .stall.många em,.nx .stall.många em{font-size:1.55vh;top:-2.6vh}.blside .stall.många b,.zs .stall.många b,.nx .stall.många b{font-size:1.6vh}
+
+/* — På spåret med riktig film — */
+.spvid{position:absolute;inset:0;pointer-events:none}.ytbox.resa{border-radius:0;z-index:2}.ytbox.resa .ytcover{background:transparent}.ytbox.resa .ytcover i{display:none}.ytbox.resa:not(.live){visibility:hidden}
+.spar.film.rull{background:#000}.spar.film.rull>.sky,.spar.film.rull>.berg,.spar.film.rull>.skog,.spar.film.rull>.stolpar,.spar.film.rull>.ral{display:none}
+.spar.film .fon{z-index:3;box-shadow:inset 0 0 0 1.4vh #3b2418,inset 0 0 0 1.9vh #a8743f,inset 0 -34vh 22vh -14vh #0b0412e6,inset 0 16vh 16vh -10vh #0b0412aa}
+.spar.film .spmitt{align-items:flex-end;padding-bottom:2.2vh}.spar.film .spled{width:auto;min-width:46vw;max-width:70vw;min-height:15vh;padding:2.4vh 2.6vw;background:#1c0f2ae0}.spar.film .spled p{font-size:min(3vw,5.3vh)}
+.spar.film .sppo{flex-direction:column;gap:.6vh;margin-right:1.6vw}.spar.film .sppo i{width:9vh;height:7.2vh;font-size:3.9vh;border-radius:1.2vh}
+.spar.film .spfram{padding:1.6vh 4vw;display:flex;align-items:center}.spar.film .spfram u{font-size:11vh;margin-right:2vw}.spar.film .spfram h1{font-size:min(6.4vw,11vh)}
+.spar.film .spled.spfr{width:78vw;max-width:78vw}.spar.film .srad{z-index:6}
+.tunnel{position:absolute;inset:0;z-index:4;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 50%,#1d1230 0,#0a0510 55%,#040207 100%);text-align:center}
+.tunnel>i{position:absolute;left:50%;top:50%;width:150vw;height:150vh;margin:-75vh 0 0 -75vw;border:1.6vh solid #ffc23d;border-radius:14vh;opacity:0;animation:tunn 2.5s linear infinite}@keyframes tunn{0%{transform:scale(.06);opacity:0}25%{opacity:.35}100%{transform:scale(1.15);opacity:.9}}
+.tunnel h1{position:relative;margin:0;font-family:'Bowlby One',serif;font-weight:400;font-size:15vh;line-height:1.1;color:var(--gold);text-shadow:0 .7vh 0 #0008;animation:pop .5s var(--ease) both}.tunnel p{position:relative;margin:0;font-size:4.4vh;font-weight:800}
+html.vidon .tunnel>i{animation-iteration-count:infinite!important}html.lite2 .tunnel>i{animation:none;opacity:.25}html.lite2 .tunnel>i:nth-child(1){transform:scale(.3)}html.lite2 .tunnel>i:nth-child(2){transform:scale(.5)}html.lite2 .tunnel>i:nth-child(3){transform:scale(.75)}
+.brfx{position:absolute;inset:0;z-index:3;pointer-events:none;box-shadow:inset 0 0 22vh #e2263f;animation:brfx .9s both}@keyframes brfx{0%{opacity:0}15%{opacity:1}100%{opacity:0}}.spar.broms .spmitt{animation:ryck .5s both}@keyframes ryck{0%,100%{transform:none}20%{transform:translateX(-1.6vw)}45%{transform:translateX(1vw)}70%{transform:translateX(-.5vw)}}
+/* — Få upp på tv:n — */
+.tvh{width:min(460px,100%);margin-top:6px;text-align:left}.tvh>button{width:100%;padding:13px 16px;border-radius:16px;background:#ffffff1a;box-shadow:inset 0 0 0 2px var(--gold);font-weight:800;font-size:17px;text-align:center}
+.tvh .adr{margin:12px 0;padding:14px;border-radius:16px;background:#0c0418cc;text-align:center}.tvh .adr small{display:block;font-size:14px;opacity:.85}.tvh .adr b{display:block;margin:4px 0 2px;font-size:clamp(19px,6vw,27px);font-weight:800;color:var(--gold);word-break:break-all}
+.tvh details{margin-bottom:8px;border-radius:14px;background:#ffffff14}.tvh summary{padding:12px 14px;font-weight:800;font-size:16px;cursor:pointer}.tvh ol{margin:0;padding:0 16px 12px 34px;font-size:15px;line-height:1.45}.tvh li{margin-bottom:4px}
+.home.lång{height:auto;min-height:100dvh;justify-content:flex-start;padding-top:28px}.home .castb{width:100%;padding:13px;border-radius:16px;background:linear-gradient(100deg,#7b3fd6,#c23fa0);color:#fff;font-weight:800;font-size:17px}
+/* Sök bland spelen */
+.sokr{position:relative;flex:none;margin:2px 0 8px;scroll-margin-top:8px}.sokr input{width:100%;box-sizing:border-box;padding:13px 44px 13px 44px;border:0;border-radius:16px;background:#ffffff1c;box-shadow:inset 0 0 0 2px #ffffff2e;color:var(--cream);font:inherit;font-size:17px;font-weight:600;outline:none;-webkit-appearance:none;appearance:none}.sokr input::-webkit-search-cancel-button{display:none}.sokr input::placeholder{color:#fff9}.sokr input:focus{box-shadow:inset 0 0 0 2px var(--gold)}.sokr>span{position:absolute;left:15px;top:13px;font-size:17px;line-height:1.3;pointer-events:none}.sokr>button{position:absolute;right:6px;top:5px;width:38px;height:38px;border-radius:50%;background:#ffffff24;font-weight:800;font-size:15px}.sokr em{display:block;margin:6px 4px 0;font-style:normal;font-size:13px;font-weight:700;color:var(--gold)}
+.ingen{padding:18px 10px;text-align:center}.ingen p{margin:0 0 10px;overflow-wrap:anywhere}.ingen button{padding:11px 18px;border-radius:99px;background:var(--gold);color:var(--ink);font-weight:800}
