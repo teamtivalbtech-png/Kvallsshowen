@@ -113,7 +113,10 @@ const rullmätare=()=>{let s=0,c=-1,sist=0,brott=Y.brott;return()=>{const p=Y.p,
 const utanText=()=>{try{Y.p?.unloadModule?.('captions')}catch{}};
 // Spelaren görs större än rutan så att YouTubes titel och logga hamnar utanför bild. Inga transforms: videon syns annars inte i tv-appen.
 /** liten: bara ljudet behövs just nu. Spelaren görs liten så att tv:n slipper hämta och räkna fram en stor bild. */
-const placera=(el:HTMLElement|null,vid=true,liten=false)=>{if(!Y.box||!el)return;let r=el.getBoundingClientRect();if(liten)r={left:r.left+r.width/2-178,top:r.top+r.height/2-100,width:356,height:200} as DOMRect;const n=[r.left,r.top,r.width,r.height,vid,Y.box.className.includes('gatehit')].join();if(Y.box.style.display==='block'&&Y.plats===n)return;Y.plats=n;if(vid)document.documentElement.classList.add('vidon');Object.assign(Y.box.style,{display:'block',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});const f=Y.box.querySelector('iframe') as HTMLIFrameElement|null;if(f&&!Y.box.classList.contains('gatehit')){const H=r.height+2*Math.min(95,Math.max(54,r.height*.165)),W=Math.max(r.width,H*16/9);Object.assign(f.style,{width:W+'px',height:H+'px',left:(r.width-W)/2+'px',top:(r.height-H)/2+'px'})}};
+// YouTube väljer upplösning efter hur stor spelaren är. På en tv med dubbla bildpunkter blev det 1440p, och det orkar tv:n inte med. Spelaren görs därför mindre och förstoras: då blir det 720p.
+const MAXB=1560;
+const skala=(f:HTMLIFrameElement,r:any)=>{const W=MAXB/devicePixelRatio,H=W*9/16,z=Math.max(r.width/W,r.height/(H-2*56));Object.assign(f.style,{width:W+'px',height:H+'px',transformOrigin:'0 0',transform:`scale(${z})`,left:(r.width-W*z)/2+'px',top:(r.height-H*z)/2+'px'});Y.box.style.setProperty('--z',String(z))};
+const placera=(el:HTMLElement|null,vid=true,liten=false)=>{if(!Y.box||!el)return;let r=el.getBoundingClientRect();if(liten)r={left:r.left+r.width/2-178,top:r.top+r.height/2-100,width:356,height:200} as DOMRect;const n=[r.left,r.top,r.width,r.height,vid,Y.box.className.includes('gatehit')].join();if(Y.box.style.display==='block'&&Y.plats===n)return;Y.plats=n;if(vid)document.documentElement.classList.add('vidon');Object.assign(Y.box.style,{display:'block',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});const f=Y.box.querySelector('iframe') as HTMLIFrameElement|null;if(f&&!Y.box.classList.contains('gatehit')){let H=r.height+2*Math.min(95,Math.max(54,r.height*.165)),W=Math.max(r.width,H*16/9);if(Y.box.classList.contains('resa')&&W*devicePixelRatio>MAXB+20){skala(f,r);return}Object.assign(f.style,{transform:'none',width:W+'px',height:H+'px',left:(r.width-W)/2+'px',top:(r.height-H)/2+'px'})}};
 const packaIhop=()=>{try{Y.p?.pauseVideo?.();Y.p?.setPlaybackRate?.(1)}catch{}if(Y.box){Y.box.style.zIndex='';Y.box.style.display='none';Y.box.classList.remove('tap','live','resa','blind','still','buff')}Y.plats='';Y.hackT=0;Y.prickTill=0;document.documentElement.classList.remove('vidon')};
 /** Visar klippet till stoppet. c.bak: filmen rullar vidare bakom skyddet under frågan och visas direkt igen vid svaret. Annars pausas den och fortsätter efter svaret. */
 function Yt({g}:any){const box=useRef<HTMLDivElement>(null),c=g.cur;const[on,setOn]=React.useState(false);const[muted,setM]=React.useState(false);const[ut,setUt]=React.useState(false);const R=useRef<any>({});
@@ -150,6 +153,12 @@ export const resefilm={segs:[] as Bit[],nr:-1,på:false,i:-1,syns:false,redo:fal
  stopp(städa=true){if(!this.på)return;this.rapport('slut');this.på=false;clearInterval(this.tid);Y.cb=null;Y.err=null;if(städa)packaIhop();else Y.box?.classList.remove('live');this.k.tun?.(false)},
  slut(){this.stopp();this.k.onFail?.(!Y.p)},
  rate(r:number){if(this.fart===r)return;this.fart=r;try{Y.p?.setPlaybackRate?.(r)}catch{}},
+ /** Så många sekunder av filmen som redan är hämtade framför det som visas. */
+ förråd(ct:number){return(Y.p?.getVideoLoadedFraction?.()||0)*(Y.p?.getDuration?.()||0)-ct},
+ /** Ny ledtråd. Räcker filmen inte till nästa börjar den om redan nu, medan tåget kör genom en tunnel, i stället för mitt i. */
+ nyLed(ms:number){const s=this.segs[this.i];if(!this.på||!this.syns||!s)return;if(this.ände(s)-(Y.p?.getCurrentTime?.()||0)<ms/1000-1)this.nästa(true)},
+ /** Var filmbiten slutar. En del filmer är kortare än biten vi bett om. */
+ ände(s:Bit){const d=Y.p?.getDuration?.()||0;return Math.min(s.b,SLUT,d>s.a+4?d-1:SLUT)},
  täck(){this.syns=false;Y.box?.classList.remove('live');if(this.klar&&this.vill)this.k.tun?.(true)},
  /** samma: börja om på samma bit. Svaga tv-apparater byter inte film mitt i en resa, för ett hopp går mycket fortare än att ladda en ny. */
  nästa(samma=false){if(!this.på)return;const S=this.segs;if(S.every(s=>this.bort.has(s.id)))return this.slut();this.täck();if(!(samma&&level>0&&this.i>=0&&!this.bort.has(S[this.i].id)))do this.i=(this.i+1)%S.length;while(this.bort.has(S[this.i].id));const s=S[this.i],p=Y.p,från=Math.max(0,s.a-FÖRE);Y.hackT=0;this.mät=rullmätare();this.T=this.knuff=Date.now();try{if(this.laddad===s.id&&p.getPlayerState()===1)p.seekTo(från,true);else p.loadVideoById({videoId:s.id,startSeconds:från});this.laddad=s.id;this.fart=0;this.rate(1)}catch{}},
@@ -157,9 +166,10 @@ export const resefilm={segs:[] as Bit[],nr:-1,på:false,i:-1,syns:false,redo:fal
  tick(){if(isBg()){this.T+=200;return}const n=Date.now();if(!this.redo){if(n-this.T>12000)this.slut();return}const p=Y.p,s=this.segs[this.i],ps=p.getPlayerState?.(),ct=p.getCurrentTime?.()||0,rull=this.mät();this.plats();this.buf=Math.max(this.buf,(p.getVideoLoadedFraction?.()||0)*(p.getDuration?.()||0));
   if(ps===1&&n-this.text>4000){this.text=n;utanText()}
   if(ps!==1&&ps!==3&&n-this.knuff>2500){this.knuff=n;try{p.mute?.();p.playVideo()}catch{}}
-  const mogen=rull>=KNAPP&&ct>=s.a-.2;
+  // Svaga apparater väntar tills en bra bit av filmen är hämtad, så att den inte stannar så fort den börjat visas.
+  const mogen=rull>=KNAPP&&ct>=s.a-.2&&(!level||n-this.T>15000||this.förråd(ct)>=Math.min(16,this.ände(s)-ct-1));
   if(!this.vill){if(this.syns)this.täck();if(mogen){this.miss[s.id]=0;if(ct>s.a+12||ct>s.b-9)return this.nästa(true);this.rate(.25)}else if(n-this.T>(ps===3||rull||!this.klar?26000:12000))this.fel();return}
-  if(this.syns){if(ct>=s.b||ct>=SLUT)return this.nästa(true);if(!rull){this.täck();this.T=n}return}
+  if(this.syns){if(ct>=this.ände(s))return this.nästa(true);if(!rull){this.täck();this.T=n}return}
   if(mogen){this.rate(this.k.fart??1);this.syns=true;this.miss[s.id]=0;Y.box.classList.add('live');this.k.tun?.(false);if(!this.klar){this.klar=true;this.logg.push('klar '+(n-this.T0));this.k.onLive?.()}return}
   if(n-this.T>(ps===3||rull||!this.klar?26000:12000))this.fel()},
  /** Kort mätning av hur filmen gick på just den här tv:n. Inga namn eller personuppgifter. */

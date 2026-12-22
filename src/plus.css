@@ -122,3 +122,6 @@ html.lite2 .tunnel:before{animation:none}
 .spar.kupe{background:linear-gradient(#0b0412a6,#0b0412c9),url(/art/spar-kupe.jpg) center/cover,#1a0e22}.spar.kupe>.sky,.spar.kupe>.berg,.spar.kupe>.skog,.spar.kupe>.stolpar,.spar.kupe>.ral{display:none}
 /* Tv-apparater: inga stora genomskinliga skuggor över filmen, de är tunga att rita om för varje bildruta. */
 .spar.film.litet .fon{box-shadow:none}
+/* Förstorad spelare: YouTubes pausknapp blir lika mycket större, och då även brickan över den. */
+.ytbox.resa .ytprick{transform:scale(var(--z,1)) scale(.62)}
+.ytbox.gatehit iframe{transform:none!important}
