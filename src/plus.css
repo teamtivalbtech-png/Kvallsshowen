@@ -1,17 +1,17 @@
 /* Joker, svit, ställning och höjdpunkter: gäller alla spel med rundor. */
-.stall{position:relative;width:min(94vw,calc(var(--n)*11vw));height:15vh;margin:2vh auto 0;flex:none}
-.stall>div{position:absolute;top:0;width:calc(94vw/12);margin-left:calc(94vw/-24);height:15vh;display:flex;flex-direction:column;align-items:center;transition:left .8s cubic-bezier(.3,1.35,.4,1)}
+.stall{position:relative;width:min(94vw,calc(var(--n)*11vw));height:12.6vh;margin:3.6vh auto 0;flex:none}
+.stall>div{position:absolute;top:0;width:calc(94vw/12);margin-left:calc(94vw/-24);height:12.6vh;display:flex;flex-direction:column;align-items:center;transition:left .8s cubic-bezier(.3,1.35,.4,1)}
 .stall .av{width:7.4vh;height:7.4vh;font-size:5.2vh;line-height:7vh;text-align:center;border-radius:50%;background:#0008;box-shadow:0 0 0 .4vh var(--c)}
 .stall b{margin-top:.8vh;padding:.1vh .7vw;border-radius:99px;background:#0c0418d9;font-size:2.5vh;font-weight:800;line-height:1.25;white-space:nowrap}
-.stall em{position:absolute;top:-2.4vh;font-style:normal;font-family:'Bowlby One',serif;font-size:3vh;color:var(--lime);text-shadow:0 .2vh .6vh #000,0 0 .3vh #000;white-space:nowrap;animation:stupp 1.7s .15s both}.stall div:not(.plus) em{color:#ff9a9a}
+.stall em{position:absolute;top:-3.7vh;font-style:normal;font-family:'Bowlby One',serif;font-size:3vh;color:var(--lime);text-shadow:0 .2vh .6vh #000,0 0 .3vh #000;white-space:nowrap;animation:stupp 1.7s .15s both}.stall div:not(.plus) em{color:#ff9a9a}
 @keyframes stupp{0%{opacity:0;transform:translateY(4vh) scale(.5)}25%{opacity:1;transform:none}80%{opacity:1}100%{opacity:1;transform:translateY(-.4vh)}}
 .stall .etta .av{box-shadow:0 0 0 .6vh var(--gold)}.stall .etta b{background:var(--gold);color:var(--ink)}
 .stall u{position:absolute;left:62%;top:4.6vh;text-decoration:none;font-size:2.4vh;font-weight:800;white-space:nowrap;text-shadow:0 0 .5vh #000}.stall s{position:absolute;right:60%;top:4.4vh;text-decoration:none;font-size:3.2vh}
 .stall.många b{font-size:2vh}.stall.många em{font-size:2.4vh}.stall.många .av{width:6vh;height:6vh;font-size:4.2vh;line-height:5.8vh}
-.zs .stall,.nx .stall{width:100%}.zs .stall>div,.nx .stall>div{width:3vw;margin-left:-1.5vw}.zs .stall .av,.nx .stall .av{width:5vh;height:5vh;font-size:3.6vh;line-height:4.8vh}.zs .stall b,.nx .stall b{font-size:1.9vh;padding:0 .3vw}.zs .stall em,.nx .stall em{font-size:2.1vh}
+.blside .stall,.zs .stall,.nx .stall{width:100%}.blside .stall>div,.zs .stall>div,.nx .stall>div{width:3vw;margin-left:-1.5vw}.blside .stall .av,.zs .stall .av,.nx .stall .av{width:5vh;height:5vh;font-size:3.6vh;line-height:4.8vh}.blside .stall b,.zs .stall b,.nx .stall b{font-size:1.9vh;padding:0 .3vw}.blside .stall em,.zs .stall em,.nx .stall em{font-size:2.1vh}
 .jkm{position:absolute;right:-6%;bottom:-6%;text-decoration:none;font-size:3.4vh}
 .sistam{position:absolute;z-index:6;left:2vw;top:2.4vh;padding:.4vh 1vw;border-radius:1vh;background:var(--coral);font-family:'Bowlby One',serif;font-size:3.6vh;transform:rotate(-6deg);animation:pop .4s var(--ease) both}
-.sistab{position:absolute;z-index:9;left:0;right:0;top:38vh;display:flex;flex-direction:column;align-items:center;padding:3vh 0;background:linear-gradient(90deg,transparent,#e23b4ef2 18%,#e23b4ef2 82%,transparent);pointer-events:none;animation:sistin 2.3s both}.sistab b{font-family:'Bowlby One',serif;font-weight:400;font-size:11vh;line-height:1.05;text-shadow:0 .6vh 0 #0006}.sistab span{font-size:4.4vh;font-weight:800;color:#ffe9a8}
+.sistab{position:absolute;z-index:9;left:0;right:0;top:38vh;display:flex;flex-direction:column;align-items:center;padding:3vh 0;background:linear-gradient(90deg,transparent,#e23b4e 14%,#e23b4e 86%,transparent);pointer-events:none;animation:sistin 2.3s both}.sistab b{font-family:'Bowlby One',serif;font-weight:400;font-size:11vh;line-height:1.05;text-shadow:0 .6vh 0 #0006}.sistab span{font-size:4.4vh;font-weight:800;color:#ffe9a8}
 @keyframes sistin{0%{opacity:0;transform:translateX(-60vw)}16%{opacity:1;transform:none}80%{opacity:1;transform:none}100%{opacity:0;transform:translateX(60vw)}}
 .hjr{display:flex;justify-content:center;gap:1.2vw;margin-top:2.6vh}.hjr>div{display:flex;align-items:center;padding:1.2vh 1.4vw;border-radius:1.8vh;background:#0c0418cc;box-shadow:inset 0 0 0 .3vh #ffc23d77;animation:pop .5s var(--ease) both}.hjr>div+div{margin-left:0}.hjr i{font-style:normal;font-size:6vh;margin-right:1vw}.hjr p{margin:0;display:flex;flex-direction:column;text-align:left}.hjr small{font-size:2.1vh;font-weight:700;color:var(--gold)}.hjr b{display:flex;align-items:center;font-size:3vh;line-height:1.3}.hjr .av{width:4vh;height:4vh;font-size:3vh;line-height:4vh;text-align:center;margin-right:.4vw}.hjr span{font-size:2.3vh}
 html.nogap .hjr>div+div{margin-left:1.2vw}
@@ -29,7 +29,7 @@ html.nogap .hjr>div+div{margin-left:1.2vw}
 @keyframes stoppin{from{transform:scaleY(0)}to{transform:none}}@keyframes stoppb{to{background:#ff5a4d}}
 .dub{padding:.4vh 1vw;border-radius:99px;background:var(--gold);color:var(--ink);font-weight:800;animation:pop .4s var(--ease) both}
 /* Heta bomben: vändningar */
-.htw{position:absolute;z-index:5;left:50%;top:15vh;width:56vw;margin-left:-28vw;display:flex;flex-direction:column;align-items:center;text-align:center;padding:1.4vh 1vw;border-radius:2vh;background:var(--coral);animation:pop .5s var(--ease) both}.htw b{font-family:'Bowlby One',serif;font-weight:400;font-size:4.6vh;line-height:1.15}.htw span{font-size:2.8vh;font-weight:700}
+.htw{position:absolute;z-index:5;left:50%;top:24vh;width:56vw;margin-left:-28vw;display:flex;flex-direction:column;align-items:center;text-align:center;padding:1.4vh 1vw;border-radius:2vh;background:var(--coral);animation:pop .5s var(--ease) both}.htw b{font-family:'Bowlby One',serif;font-weight:400;font-size:4.6vh;line-height:1.15}.htw span{font-size:2.8vh;font-weight:700}
 /* Duellen */
 .duelv.stor{font-size:4.6vh;margin-top:3vh}.duelv.stor .av{width:24vh;height:24vh;font-size:16vh;line-height:23vh}.duelv em{font-style:normal;font-family:'Bowlby One',serif;font-size:1.5em;line-height:1;color:var(--gold)}.duelv .v{animation:hoppa .7s var(--ease) 2}.duelv .v .av{box-shadow:0 0 0 .8vh var(--lime),0 0 5vh var(--lime)}
 @keyframes hoppa{0%,100%{transform:none}40%{transform:translateY(-3vh) scale(1.05)}}
@@ -60,8 +60,17 @@ html.nogap .plog>*{margin:.5vh .5vw}
 .lgrid .nr{display:inline-block;min-width:4vh;border-radius:99px;background:var(--gold);color:var(--ink);font-size:2.8vh;line-height:3.6vh}
 .hud small{display:block;font-size:2vh;font-weight:700;opacity:.85;line-height:1.3}
 /* Jeopardyfinal och följdfråga i På spåret */
-.jfin{position:absolute;inset:0;pointer-events:none}.jfin .jc.dd h1{font-size:9vh}
+.jfin{flex:1;min-height:0}.jfin .jc.dd h1{font-size:9vh}
 .spled.spfr{width:78vw;display:block}.spfr p{font-size:min(3.2vw,5.4vh)}.spfr .jo{max-width:none}
 /* Telefonen */
 .hjb{width:100%;margin-top:4px;padding:12px;border-radius:16px;background:#ffffff1f;box-shadow:inset 0 0 0 2px var(--gold);color:var(--gold);font-weight:800;font-size:16px}
 .tapper.rod{background:#d3223a;color:#fff;animation:skaka .12s infinite alternate}@keyframes skaka{from{transform:translateX(-3px)}to{transform:translateX(3px)}}
+/* Många svar i Bluffa och Fibbage */
+.blf.tät>div{padding:.9vh 24px;margin:0;font-size:min(2.3vw,4.1vh)}.blf.tva{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1vh 1vw}.blf.tva>div{padding:.9vh 1.2vw;font-size:min(1.8vw,3.2vh);min-width:0}.blf.tva em{padding-left:.6vw;text-align:right;font-size:.8em}
+.sea>.seas{display:flex;justify-content:center;margin-top:.5vh}.sea>.seas>.seab{margin:0 1vw}.sea>div.searop{display:block;margin:0}
+.rungs span{white-space:nowrap}.rungs div.on{gap:8px;padding-left:10px;padding-right:10px}
+.gm-blund .sistam{left:17vw}
+.paket.liten{margin:0 auto}.paket.liten>div{padding:.8vh .8vw}.paket.liten i{font-size:6vh}.paket.liten span{font-size:2.3vh}.paket.liten b{margin-top:.3vh;font-size:2.8vh}
+.htw~.cdn{font-size:26vh;top:22vh}
+.blside .qt{font-size:min(3vw,5.2vh);margin:0 0 .4vh}.blside .lead{margin:.2vh 0 1vh;font-size:2.6vh}.blund.open .blside .tvo{padding-top:1vh;padding-bottom:1vh}
+.bignum.lång{font-size:min(7vw,12vh);white-space:nowrap}
