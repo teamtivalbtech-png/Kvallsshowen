@@ -115,3 +115,10 @@ html.lite2 .tunnel:before{animation:none}
 /* Hitster och Filmster: texten på korten växer med kortens bredd och lagens höjd */
 @supports (width:min(1px,2px)){.lat .lcard{--fs:min(max(calc(11vw/var(--t)),1.1vw),calc(10.4vh/var(--lag,2)),3.4vh)}.lat .lcard b{font-size:calc(var(--fs)*1.5)}.lat .lcard span{font-size:var(--fs)}.lat .lcard small{font-size:calc(var(--fs)*.82)}}
 .llane{grid-template-rows:minmax(0,1fr)}.llane .lname,.llane .lrow{min-height:0}.llane .lcard{min-height:0;max-height:100%}
+
+/* Brickan som ligger över YouTubes pausknapp medan filmen hämtar andan */
+.ytprick{display:none;position:absolute;left:50%;top:50%;z-index:4;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;background:#16081f;box-shadow:0 0 0 5px #ffc23d;pointer-events:none}.ytprick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;box-sizing:border-box;border-radius:50%;border:6px solid #ffc23d33;border-top-color:#ffc23d;animation:sw 1s linear infinite}html.vidon .ytprick i{animation-iteration-count:infinite!important}.ytbox.buff .ytprick{display:block}
+/* Medan nästa film laddas sitter man kvar i kupén */
+.spar.kupe{background:linear-gradient(#0b0412a6,#0b0412c9),url(/art/spar-kupe.jpg) center/cover,#1a0e22}.spar.kupe>.sky,.spar.kupe>.berg,.spar.kupe>.skog,.spar.kupe>.stolpar,.spar.kupe>.ral{display:none}
+/* Tv-apparater: filmen visas i ett tågfönster. Då hämtas den i lägre upplösning, och inget genomskinligt ligger över hela bilden. */
+.spar.film.litet{background:#1a0e22 url(/art/spar-kupe.jpg) center/cover}.spar.film.litet.rull{background:#1a0e22 linear-gradient(#2b1a14,#170b1c)}.spar.film.litet .spvid{left:8.3vw;right:8.3vw;top:9vh;bottom:27vh}.spar.film.litet .fon{left:8.3vw;right:8.3vw;top:9vh;bottom:27vh;box-shadow:inset 0 0 0 .5vh #a8743f;border-radius:1.2vh}.spar.litet .tunnel.tyst{left:8.3vw;right:8.3vw;top:9vh;bottom:27vh;border-radius:1.2vh}.spar.litet .ytbox.resa{border-radius:1.2vh}

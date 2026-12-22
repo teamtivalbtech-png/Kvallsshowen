@@ -1,4 +1,4 @@
-import {QUIPS} from './content/quips';import {rs} from './rand';import {openPipe,Pipe} from './net';import {Player,Inst,GameDef,Api} from './types';import {GAMES,byId} from './games';import {snd} from './audio';import {stopBuf} from './games/rev';import {say,hasVoice,LINES,hush} from './host';import {setPaused} from './bg';import {stopSong} from './games/songs';import {botAct,botInfo,resetBots} from './games/bots';import {MISSIONS,ROASTS} from './games/extras';import {wake} from './net';import {keepAwake} from './devices';
+import {QUIPS} from './content/quips';import {rs} from './rand';import {openPipe,Pipe} from './net';import {Player,Inst,GameDef,Api} from './types';import {GAMES,byId} from './games';import {snd} from './audio';import {stopBuf} from './games/rev';import {say,hasVoice,LINES,hush} from './host';import {setPaused} from './bg';import {stopSong} from './games/songs';import {resefilm} from './games/media';import {botAct,botInfo,resetBots} from './games/bots';import {MISSIONS,ROASTS} from './games/extras';import {wake} from './net';import {keepAwake} from './devices';
 const TEAM=[{name:'Lag Guld',color:'#ffc23d'},{name:'Lag Korall',color:'#ff5d5d'},{name:'Lag Is',color:'#4fd1ff'},{name:'Lag Lime',color:'#a6e84a'}];
 const COL=['#ffc23d','#ff5d5d','#4fd1ff','#a6e84a','#ff8bd2','#b794ff','#ff9b42','#3ee6b8','#f2f2f2','#7da2ff','#e6e04d','#d07bff'];
 /** Samma figurer som telefonen väljer bland (Phone.tsx). */
@@ -127,7 +127,7 @@ export class Show{
     const n=this.players.filter(p=>p.connected&&!p.bot).length;
     if(this.match&&n===0&&this.players.some(p=>!p.bot)){this.timers.push(setTimeout(()=>{if(this.stage==='intro'&&this.match)this.intro(id)},2500));this.bump();return}
     if(n<(d.humans||1)){const m=`${d.title} kräver minst ${d.humans} riktiga personer.`;if(this.match){this.qi++;if(this.qi<this.queue.length)return this.intro(this.queue[this.qi]);return this.reveal()}this.toLobby();say(m);return}
-    const before=this.players.length;this.fit(d);
+    const before=this.players.length;this.fit(d);resefilm.stopp();try{d.förbered?.(this.api())}catch(e){console.warn('förbered',e)}
     {const t=d.title.replace(/[!?]+$/,'')+'!',full=`${t} ${d.how}`;say(LINES.intro(d.title,d.how),hasVoice(full)?full:t)}if(this.players.length>before)setTimeout(()=>{},0);this.setCd(this.match?15000:20000,()=>this.beginGame());this.bump();
   }
   beginGame(){if(this.stage==='intro')hush();
@@ -146,7 +146,7 @@ export class Show{
   }
   afterResult(){if(this.match&&this.qi<this.queue.length)this.intro(this.queue[this.qi]);else if(this.match)this.reveal();else this.toLobby()}
   reveal(){this.clear();this.stage='reveal';this.revealStep=-1;this.match=false;this.queue=[];this.save();this.bump()}
-  toLobby(){try{localStorage.removeItem('ks-maf-v1')}catch{}this.clear();stopSong();stopBuf();this.stage='lobby';this.players=this.players.filter(p=>!(p as any).auto);this.inst=null;this.def=null;this.match=false;this.queue=[];snd.music('lobby');this.save();this.bump()}
+  toLobby(){resefilm.stopp();try{localStorage.removeItem('ks-maf-v1')}catch{}this.clear();stopSong();stopBuf();this.stage='lobby';this.players=this.players.filter(p=>!(p as any).auto);this.inst=null;this.def=null;this.match=false;this.queue=[];snd.music('lobby');this.save();this.bump()}
   clear(){this.timers.forEach(t=>{clearTimeout(t);clearInterval(t)});this.timers=[];this.pend=[];this.dl=0;this.dlFn=null;if(this.paused){this.paused=0;this.pFn=null;setPaused(false)}}
   paused=0;pDl=0;pFn:any=null;pAcc=0;
   /** Spelledaren pausar: nedräkning och väntande steg fryses, ljudet tystnar, inmatning ignoreras. */

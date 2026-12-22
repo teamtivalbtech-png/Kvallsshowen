@@ -1,6 +1,6 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';import {Av,Canvas,RB,Stage,Answered,Opts,shuffle,pts,nameOf} from './base';import {label,emo} from './action';import {useTick,rnd,clamp,burst,stepParts,drawParts,RANK} from './hjalp';import {FORMER,bedom,darr,Form} from './form';
 import {PANN,EMOJIT,PALETT,BROTT,BEVIS,FORSVAR,STRAFF,FRIAD} from '../content/nya';import {EMOJI} from '../content/reel';import {SONGS} from '../content/more';import {FILMS} from '../content/films';import geo from '../content/geo.json';import credits from '../content/imageCredits.json';
-import {playSong,cutSong,dipSong,stopSong} from './songs';import {snd} from '../audio';import {Vis,FilmClip} from './media';
+import {playSong,cutSong,stopSong} from './songs';import {snd} from '../audio';import {Vis,FilmClip} from './media';
 // Sju nya spel: musik, filmljud, bilder och sällskapsspel.
 const take=(api:any,k:string,arr:any[],n:number)=>api.used(k,n,arr.length).map((i:number)=>arr[i]);
 const human=(api:any)=>api.online().filter((p:any)=>!p.bot);
@@ -9,15 +9,15 @@ const plural=(n:number,a:string,b:string)=>`${n} ${n===1?a:b}`;
 
 // — Hela havet stormar —
 class Storm{
-  ps:any[]=[];r=0;set=0;st='load';left=9;dips:number[]=[];t0=0;song:any=null;ph=0;tk=0;chairs=1;out:any[]=[];fx:any[]=[];msg='';spin=0;
+  ps:any[]=[];r=0;set=0;st='load';left=9;t0=0;song:any=null;ph=0;tk=0;chairs=1;out:any[]=[];fx:any[]=[];msg='';spin=0;
   constructor(public api:any){}
   start(){this.api.music('');this.deal()}
   deal(){this.ps=shuffle(this.api.online()).map((p:any,i:number)=>({id:p.id,p,alive:true,warn:0,rt:null,x:0,y:0,a:i,place:0}));this.api.refresh();this.go()}
   alive(){return this.ps.filter(s=>s.alive)}
   me(p:string){return this.ps.find(s=>s.id===p)}
-  go(){const a=this.alive(),n=a.length;this.r++;const r=this.r;this.out=[];this.msg='';this.chairs=Math.max(1,n-(n>8?3:n>5?2:1));a.forEach(s=>{s.rt=null;s.early=false;s.pen=0;s.seat=-1});this.st='load';this.left=rnd(5.5,14);this.dips=Math.random()<.45?[rnd(2.2,this.left-1.5)]:[];
-    this.song=take(this.api,'storm',SONGS,1)[0];const begin=(ok:boolean)=>{if(this.st!=='load'||this.r!==r)return;this.st='music';if(!ok){cutSong();this.song=null;this.api.music('action')}this.api.refresh()};playSong(this.song).then((ok:boolean)=>begin(!!ok));this.api.after(8000,()=>begin(false));this.api.refresh()}
-  tick(dt:number){this.tk=performance.now();this.fx=stepParts(this.fx,dt);if(this.st==='music'){this.ph+=dt*.95;this.spin+=dt;const l=this.left;this.left-=dt;for(const d of this.dips)if(l>d&&this.left<=d){if(this.song)dipSong()}if(this.left<=0)this.hush()}
+  go(){const a=this.alive(),n=a.length;this.r++;const r=this.r;this.out=[];this.msg='';this.chairs=Math.max(1,n-(n>8?3:n>5?2:1));a.forEach(s=>{s.rt=null;s.early=false;s.pen=0;s.seat=-1});this.st='load';this.left=rnd(5.5,14);
+    this.song=take(this.api,'storm',SONGS,1)[0];const begin=(ok:boolean)=>{if(this.st!=='load'||this.r!==r)return;this.st='music';if(!ok){cutSong();this.song=null;this.api.music('action')}this.api.refresh()};playSong(this.song,{jämn:true}).then((ok:boolean)=>begin(!!ok));this.api.after(8000,()=>begin(false));this.api.refresh()}
+  tick(dt:number){this.tk=performance.now();this.fx=stepParts(this.fx,dt);if(this.st==='music'){this.ph+=dt*.95;this.spin+=dt;this.left-=dt;if(this.left<=0)this.hush()}
     const n=this.alive().length;let i=0;for(const s of this.ps){let tx=s.x,ty=s.y;if(s.alive||this.out.includes(s)){if(s.seat>=0){const a=s.seat/this.chairs*6.283-1.57;tx=Math.cos(a)*.2;ty=Math.sin(a)*.2-.02}else if(this.out.includes(s)){tx=s.x;ty=s.y}else{const a=i/Math.max(1,n)*6.283+this.ph;tx=Math.cos(a)*.335;ty=Math.sin(a)*.335}if(s.alive)i++}const k=1-Math.exp(-dt*(s.seat>=0?13:7));s.x+=(tx-s.x)*k;s.y+=(ty-s.y)*k;if(s.fall!=null)s.fall+=dt}}
   timeUp(){if(this.st==='load'){cutSong();this.song=null;this.api.music('action');this.st='music';this.api.refresh()}else if(this.st==='music')this.left=Math.min(this.left,.01);else if(this.st==='sit')this.settle()}
   hush(){cutSong();snd.cut();this.st='sit';this.t0=Date.now();const r=this.r;this.api.after(2600,()=>{if(this.r===r)this.settle()});this.api.refresh()}

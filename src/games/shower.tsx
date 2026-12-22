@@ -1,5 +1,5 @@
 import {ropa} from '../host';import {ROP} from '../content/rop';import React from 'react';import {Av,Canvas,Stage,shuffle,nameOf,norm} from './base';import {ahead} from './action';import {useTick,rnd,clamp,lev} from './hjalp';
-import {QUIZ,HARD} from '../content/quiz';import {RESOR,Resa} from '../content/resor';import {ResaVid} from './media';import {level} from '../lite';import {FRASER,Mal} from '../content/show';
+import {QUIZ,HARD} from '../content/quiz';import {RESOR,Resa} from '../content/resor';import {ResaVid,resefilm} from './media';import {level} from '../lite';import {FRASER,Mal} from '../content/show';
 // Sex tv-program: Jeopardy, Lyckohjulet, Deal or No Deal, På spåret, The Chase och The Floor.
 const kr=(n:number)=>Math.round(n).toLocaleString('sv-SE');
 const who=(api:any,id:string)=>api.players().find((p:any)=>p.id===id);
@@ -158,21 +158,30 @@ const DK='ks-doda-klipp2';const döda=():Set<string>=>{try{const o=JSON.parse(lo
 type Seg={id:string;a:number;b:number};
 /** Filmbitarna till en resa: 'id@från-till' i sekunder. */
 const bitar=(m:Resa,död=döda()):Seg[]=>m.v.map(x=>{const[id,t='']=x.split('@'),[a,b]=t.split('-');return{id,a:+a||5,b:+b||52}}).filter(x=>!död.has(x.id));
+/** Resans filmbitar i slumpad ordning. Tv-apparater får en av stadens längsta bitar först, så att filmen slipper börja om mitt i resan. */
+const ordna=(m:Resa)=>{const egna=shuffle(bitar(m));if(!level||!egna.length)return egna;const alla=[...egna,...RESOR.filter(x=>x!==m&&x.n===m.n).flatMap(x=>bitar(x))],vikt=new Map(alla.map((x:Seg)=>[x,x.b-x.a+Math.random()*7]));return alla.sort((x:Seg,y:Seg)=>vikt.get(y)!-vikt.get(x)!)};
+/** Väljer kvällens resor: en per stad, helst sådana som har film som går att visa. */
+function väljResor(api:any){const n=api.n(5),sedd=new Set<string>(),död=döda(),mål:Resa[]=[],reserv:Resa[]=[];const L=api.used('resor',n+4,RESOR.length).map((i:number)=>RESOR[i]).sort((a:Resa,b:Resa)=>+!bitar(a,död).length-+!bitar(b,död).length);for(const m of L)(mål.length<n&&!sedd.has(m.n)?(sedd.add(m.n),mål):reserv).push(m);while(mål.length<n&&reserv.length)mål.push(reserv.shift()!);return{mål,reserv}}
+let förval:any=null,filmNr=0;
+/** Körs när introt börjar: första filmen laddas medan Sixten pratar. */
+const förberedSpar=(api:any)=>{const v=väljResor(api),segs=ordna(v.mål[0]);förval={...v,segs,nr:++filmNr,t:Date.now()};if(segs.length)resefilm.starta(segs,filmNr)};
 class Spar{
-  step='vanta';r=-1;mål:Resa[]=[];reserv:Resa[]=[];segs:Seg[]=[];live=false;byten=0;utan=false;l=0;br:any={};ba:any={};fart=1;fq:any=null;fsv:any={};
+  nr=0;segR=-1;avgick=0;step='vanta';r=-1;mål:Resa[]=[];reserv:Resa[]=[];segs:Seg[]=[];live=false;byten=0;utan=false;l=0;br:any={};ba:any={};fart=1;fq:any=null;fsv:any={};
   constructor(public api:any){}
-  start(){this.api.music('tense');const n=this.api.n(5),sedd=new Set<string>(),död=döda();const L=this.api.used('resor',n+4,RESOR.length).map((i:number)=>RESOR[i]).sort((a:Resa,b:Resa)=>+!bitar(a,död).length-+!bitar(b,död).length);for(const m of L)(this.mål.length<n&&!sedd.has(m.n)?(sedd.add(m.n),this.mål):this.reserv).push(m);while(this.mål.length<n&&this.reserv.length)this.mål.push(this.reserv.shift()!);this.resa()}
+  start(){this.api.music('tense');const f=förval;förval=null;if(f&&Date.now()-f.t<3e5)Object.assign(this,{mål:f.mål,reserv:f.reserv,segs:f.segs,nr:f.nr,segR:0});else Object.assign(this,väljResor(this.api));this.resa()}
   get m(){return this.mål[this.r]}
   /** Framme vid målet: en snabb fråga om platsen till alla. */
- följd(){const f=this.m.f;if(this.step!=='facit'||!f)return this.resa();this.step='fraga';this.fsv={};this.fq={q:f[0],a:f[1],o:shuffle(f.slice(1))};this.api.sfx('swoosh');this.api.countdown(15000,()=>this.fklar());this.api.refresh()}
+ följd(){const f=this.m.f;if(this.step!=='facit'||!f)return this.resa();this.step='fraga';this.laddaNästa();this.fsv={};this.fq={q:f[0],a:f[1],o:shuffle(f.slice(1))};this.api.sfx('swoosh');this.api.countdown(15000,()=>this.fklar());this.api.refresh()}
  fklar(){if(this.step!=='fraga')return;this.api.stopCountdown();this.step='fsvar';for(const p in this.fsv)if(this.fsv[p].v===this.fq.a){this.fsv[p].s=300;this.api.award(p,300);this.rättf[p]=(this.rättf[p]||0)+1}this.api.sfx('reveal');this.api.after(4500,()=>this.resa());this.api.refresh()}
  rättf:any={};
  resa(){this.r++;if(this.r>=this.mål.length)return this.api.end();this.br={};this.l=0;this.byten=0;this.api.sfx('train');this.avgång();ropa(ROP.avgang)}
- /** Tåget står i tunneln tills filmen rullar. Går klippet inte att visa tas nästa klipp eller ett annat resmål. */
- avgång(){this.live=false;this.segs=this.utan?[]:shuffle(bitar(this.m));this.step='vanta';this.api.refresh();if(!this.segs.length)return this.kör();const r=this.r,b=this.byten;this.api.after(26000,()=>{if(this.r===r&&this.byten===b&&this.step==='vanta')this.kör()})}
+ /** Nästa resas film börjar laddas redan under frågan, så att den är klar när tåget går. */
+ laddaNästa(){const m=this.mål[this.r+1];if(!m||this.utan||this.segR===this.r+1)return;const g=ordna(m);if(!g.length)return;this.live=false;this.segs=g;this.segR=this.r+1;this.nr=++filmNr}
+ /** Tåget står i tunneln tills filmen rullar. Går den inte att visa tas ett annat resmål. */
+ avgång(){this.live=false;this.avgick=Date.now();if(this.segR!==this.r||this.utan){this.segs=this.utan?[]:ordna(this.m);this.segR=this.r;this.nr=++filmNr}this.step='vanta';this.api.refresh();if(!this.segs.length)return this.kör();const r=this.r,b=this.byten;this.api.after(24000,()=>{if(this.r===r&&this.byten===b&&this.step==='vanta')this.kör()})}
  kör(){if(this.step!=='vanta')return;this.step='led';this.led()}
- rullar(){this.live=true;if(this.step==='vanta')this.kör();else this.api.refresh()}
- sprucket(ingenSpelare:boolean){if(ingenSpelare)this.utan=true;this.segs=[];if(this.step!=='vanta')return this.api.refresh();if(!ingenSpelare&&this.byten<2){const k=this.reserv.findIndex(m=>!this.mål.some(x=>x.n===m.n)&&bitar(m).length);if(k>=0){this.byten++;this.mål[this.r]=this.reserv.splice(k,1)[0];return this.avgång()}}this.kör()}
+ rullar(){this.live=true;if(this.step!=='vanta')return this.api.refresh();const r=this.r;this.api.after(Math.max(0,2400-(Date.now()-this.avgick)),()=>{if(this.r===r)this.kör()});this.api.refresh()}
+ sprucket(ingenSpelare:boolean){if(ingenSpelare)this.utan=true;this.segs=[];if(this.step!=='vanta'){if(this.segR!==this.r)this.segR=-1;return this.api.refresh()}if(!ingenSpelare&&this.byten<2){const k=this.reserv.findIndex(m=>!this.mål.some(x=>x.n===m.n)&&bitar(m).length);if(k>=0){this.byten++;this.mål[this.r]=this.reserv.splice(k,1)[0];this.segR=-1;return this.avgång()}}this.kör()}
   led(){this.api.countdown(this.l===4?17000:LTID,()=>this.fram());this.api.refresh()}
   fram(){if(this.step!=='led')return;if(this.l<4){this.l++;this.api.sfx('pop');return this.led()}
     // De som bromsat i sista stund hinner skriva klart.
@@ -189,7 +198,7 @@ class Spar{
     if(b&&b.t==null)return{k:'resmal',key:'s'+k,poäng:SP[b.l]/100};if(b)return vänta(b.t?`Du svarade ${b.t}`:'Tiden gick ut','🤐',`Du bromsade på ${SP[b.l]/100} poäng. Säg inget!`,'w'+k);
     if(this.step==='skriv')return vänta('Du bromsade aldrig','🚂',undefined,'n'+k);return{k:'broms',key:'b'+k,poäng:SP[this.l]/100,led:this.m.l[this.l]}}
 }
-function SparTv({g,show}:any){const fr=g.step==='fraga'||g.step==='fsvar',f=g.step==='facit'||fr,fs=g.step==='fsvar';const v=!!g.segs.length;return <div className={'sh spar'+(f||!g.fart?' stopp':'')+(f?' fram':'')+(v?' film':'')+(g.live?' rull':'')+(!g.fart?' broms':'')}><div className="sky"/><div className="berg"/><div className="skog"/><div className="stolpar"/><div className="ral"/>{v&&<ResaVid key={g.r+'-'+g.byten} segs={g.segs} fart={g.fart?1:.5} onLive={()=>g.rullar()} onFail={(x:boolean)=>g.sprucket(x)} onBad={döm}/>}{g.step==='vanta'&&<div className="tunnel" key={'t'+g.r}>{[0,1,2,3,4].map(i=><i key={i} style={{animationDelay:-i*.5+'s'}}/>)}<h1>Resa {g.r+1}</h1><p>Tåget lämnar stationen</p></div>}{!g.fart&&<div className="brfx"/>}<div className="fon"/>
+function SparTv({g,show}:any){const fr=g.step==='fraga'||g.step==='fsvar',f=g.step==='facit'||fr,fs=g.step==='fsvar';const v=!!g.segs.length,visa=g.segR===g.r;return <div className={'sh spar'+(level>0?' litet':'')+(f||!g.fart?' stopp':'')+(f?' fram':'')+(v?' film':'')+(g.live&&visa?' rull':'')+(visa?'':' kupe')+(!g.fart?' broms':'')}><div className="sky"/><div className="berg"/><div className="skog"/><div className="stolpar"/><div className="ral"/>{v&&<ResaVid nr={g.nr} segs={g.segs} visa={visa} fart={!g.fart?.5:level>0?(g.segs[0]?.b-g.segs[0]?.a<30?.5:.75):1} onLive={()=>g.rullar()} onFail={(x:boolean)=>g.sprucket(x)} onBad={döm}/>}{g.step==='vanta'&&<div className="tunnel" key={'t'+g.r}>{[0,1,2,3,4].map(i=><i key={i} style={{animationDelay:-i*.5+'s'}}/>)}<h1>Resa {g.r+1}</h1><p>Tåget lämnar stationen</p></div>}{!g.fart&&<div className="brfx"/>}<div className="fon"/>
   <div className="shk"><b>På spåret {g.r+1}/{g.mål.length}</b><span>{g.step==='vanta'?'Alla ombord!':fr?`Fråga om ${g.m.n}`:f?'Framme!':'Vart är vi på väg?'}</span></div>
   <div className="spmitt">{g.step!=='vanta'&&<>{!f&&<div className="sppo">{SP.map((s,i)=><i key={s} className={i===g.l?'on':i<g.l?'av':''}>{s/100}</i>)}</div>}{fr?<div className="spled spfr" key="q"><p>{g.fq.q}</p><div className="jo">{g.fq.o.map((o:string,i:number)=><div key={o} className={'c'+i+(fs?o===g.fq.a?' r':' x':'')}><b>{'ABCD'[i]}</b><span>{o}</span></div>)}</div></div>:f?<div className="spfram" key="f"><u>{g.m.e}</u><h1>{g.m.n}</h1></div>:<div className="spled" key={g.r+'-'+g.l}><p>{g.m.l[g.l]}</p></div>}</>}</div>
   <Rad show={show} cls={(p:any)=>{const b=g.br[p.id];return fr?fs?g.fsv[p.id]?.s?'bra':'fel':g.fsv[p.id]?'on':'':f?b?.ok?'bra':'fel':b?'on':''}} sub={(p:any)=>{const b=g.br[p.id];return fr?fs&&g.fsv[p.id]?.s?'+300':kr(g.api.raw(p.id)||0):f?b?.ok?`+${b.s}`:b?.t||'–':b?b.t==null?'Skriver…':`${SP[b.l]/100} poäng`:kr(g.api.raw(p.id)||0)}}/></div>}
@@ -274,7 +283,7 @@ export const SHOWG=[
 {id:'jeop',title:'Jeopardy',tag:'Välj ruta, tryck först',how:'Välj ett ämne och en summa. Tryck först när du kan svaret. Rätt ger poäng, fel kostar.',cat:'Tv-program',icon:'🟦',mins:7,min:2,ny:true,make:(a:any)=>new Jeop(a),Tv:JeopTv},
 {id:'hjul',title:'Lyckohjulet',tag:'Snurra och lös frasen',how:'Snurra på hjulet och gissa en bokstav. Vet du vad som står på tavlan får du lösa frasen när som helst.',cat:'Tv-program',icon:'🎡',mins:9,min:2,ny:true,make:(a:any)=>new Hjul(a),Tv:HjulTv},
 {id:'deal',title:'Deal or No Deal',tag:'Sälja nu eller våga lite till?',how:'Ni öppnar boxar tillsammans. Banken ringer med ett bud, och var och en väljer i hemlighet om man tar pengarna eller spelar vidare.',cat:'Tv-program',icon:'💼',mins:6,min:2,ny:true,make:(a:any)=>new Deal(a),Tv:DealTv},
-{id:'spar',title:'På spåret',tag:'Vart är vi på väg?',how:'Fem ledtrådar leder till ett resmål. Dra i nödbromsen när du vet svaret. Ju tidigare du bromsar, desto fler poäng.',cat:'Tv-program',icon:'🚂',mins:7,ny:true,make:(a:any)=>new Spar(a),Tv:SparTv},
+{id:'spar',title:'På spåret',tag:'Vart är vi på väg?',how:'Fem ledtrådar leder till ett resmål. Dra i nödbromsen när du vet svaret. Ju tidigare du bromsar, desto fler poäng.',cat:'Tv-program',icon:'🚂',mins:7,ny:true,förbered:förberedSpar,make:(a:any)=>new Spar(a),Tv:SparTv},
 {id:'jakt',title:'The Chase',tag:'Fly från Jägaren',how:'Svara rätt för att ta dig hem. Varje gång Jägaren svarar rätt kommer han ett steg närmare.',cat:'Tv-program',icon:'🏃',mins:7,ny:true,make:(a:any)=>new Jakt(a),Tv:JaktTv},
 {id:'golv',title:'The Floor',tag:'Ta över hela golvet',how:'Utmana en granne i hans ämne. Klockan tickar bara för den som svarar. Den som får slut på tid förlorar sin del av golvet.',cat:'Tv-program',icon:'🟨',mins:8,min:2,ny:true,make:(a:any)=>new Golv(a),Tv:GolvTv},
 ];

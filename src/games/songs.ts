@@ -38,11 +38,12 @@ export function unlockSong(){try{au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZ
 const vaken=async()=>{const c=snd.ctx;if(!c)return false;if(c.state!=='running'){try{await Promise.race([c.resume(),new Promise(r=>setTimeout(r,500))])}catch{}}return (c.state as string)==='running'};
 let fadeT:any=0,tok=0,ducked=false,wanted=-1;
 function fade(to:number,ms:number,done?:()=>void){clearInterval(fadeT);const from=P.volume,t0=performance.now();fadeT=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);P.volume=Math.max(0,Math.min(1,from+(to-from)*k));if(k>=1){clearInterval(fadeT);done?.()}},40)}
-const lvl=()=>ducked?.3:1;
+// jämn: volymen ligger still även när Sixten pratar. I stolsleken får inget låta som att musiken är på väg att stanna.
+let jämn=false;const lvl=()=>ducked&&!jämn?.3:1;
 let leaving=false;
 export function songDuck(on:boolean){ducked=on;if(!P.paused&&!leaving)fade(lvl(),700)}
 const stale=()=>new Promise<any>(()=>{});let on=0;
-export async function playSong(s:any){const t=++tok;const l=await hämta(s).catch(()=>null);if(t!==tok)return stale();const u=l?'':await previewUrl(s);if(t!==tok)return stale();if(!l&&!u)return false;on=t;
+export async function playSong(s:any,o?:{jämn?:boolean}){const t=++tok;jämn=!!o?.jämn;const l=await hämta(s).catch(()=>null);if(t!==tok)return stale();const u=l?'':await previewUrl(s);if(t!==tok)return stale();if(!l&&!u)return false;on=t;
   if(!P.paused&&P.volume>.02){leaving=true;await new Promise<void>(r=>fade(0,1800,r));leaving=false;if(t!==tok)return stale()}
   // Minnesspelaren används när tv:n får spela ljud. Annars tar den vanliga spelaren över och ber om ett tryck.
   if(l&&await vaken()){if(t!==tok)return stale();clearInterval(fadeT);if(!minne)au.pause();W.ladda(l);minne=true;P.volume=0;await P.play();wanted=t;leaving=false;fade(lvl(),900);flag(false);if(isBg()){bgWas=true;P.pause()}
@@ -62,8 +63,6 @@ if(au){setInterval(()=>{if(minne||au.paused||leaving)return;const d=au.duration&
 export function stopSong(ms=2500){tok++;if(P.paused)return;const t=tok;leaving=true;fade(0,ms,()=>{leaving=false;if(t===tok)P.pause()})}
 /** Tvärt slut utan toning. */
 export function cutSong(){tok++;clearInterval(fadeT);leaving=false;wanted=-1;if(!au)return;P.pause()}
-/** Sänker låten en kort stund och höjer den igen, för att luras. */
-export function dipSong(ms=650){if(P.paused||leaving)return;const t=tok;fade(.06,120,()=>setTimeout(()=>{if(t===tok&&!leaving)fade(lvl(),260)},ms))}
 export function resumeSong(){tok++;P.play().catch(()=>{});fade(lvl(),1500)}
 
 // Tystnar när tv-sidan läggs i bakgrunden och fortsätter när den kommer tillbaka.
