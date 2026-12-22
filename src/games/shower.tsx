@@ -1,4 +1,4 @@
-import {ropa,hasVoice} from '../host';import {ROP} from '../content/rop';import React from 'react';import {Av,Canvas,Stage,shuffle,nameOf,norm} from './base';import {ahead} from './action';import {useTick,rnd,clamp,lev} from './hjalp';
+import {ropa,hasVoice,hostState} from '../host';import {ROP} from '../content/rop';import React from 'react';import {Av,Canvas,Stage,shuffle,nameOf,norm} from './base';import {ahead} from './action';import {useTick,rnd,clamp,lev} from './hjalp';
 import {QUIZ,HARD} from '../content/quiz';import {RESOR,Resa} from '../content/resor';import {ResaVid,resefilm} from './media';import {level} from '../lite';import {FRASER,Mal} from '../content/show';
 // Sex tv-program: Jeopardy, Lyckohjulet, Deal or No Deal, På spåret, The Chase och The Floor.
 const kr=(n:number)=>Math.round(n).toLocaleString('sv-SE');
@@ -182,7 +182,9 @@ class Spar{
  kör(){if(this.step!=='vanta')return;this.step='led';this.led()}
  rullar(){this.live=true;if(this.step!=='vanta')return this.api.refresh();const r=this.r;this.api.after(Math.max(0,2400-(Date.now()-this.avgick)),()=>{if(this.r===r)this.kör()});this.api.refresh()}
  sprucket(ingenSpelare:boolean){if(ingenSpelare)this.utan=true;this.segs=[];if(this.step!=='vanta'){if(this.segR!==this.r)this.segR=-1;return this.api.refresh()}if(!ingenSpelare&&this.byten<2){const k=this.reserv.findIndex(m=>!this.mål.some(x=>x.n===m.n)&&bitar(m).length);if(k>=0){this.byten++;this.mål[this.r]=this.reserv.splice(k,1)[0];this.segR=-1;return this.avgång()}}this.kör()}
-  led(){const t=this.m.l[this.l];if(hasVoice(t))this.api.say('',t);this.api.countdown(this.l===4?17000:LTID,()=>this.fram());this.api.refresh()}
+  /** Läser upp ledtråden. Den första väntar tills Sixten har ropat ut avgången. */
+  läs(t:string,n=0){if(this.step!=='led'||this.m?.l[this.l]!==t||!hasVoice(t))return;if(!this.l&&hostState.talking&&n<16)return this.api.after(200,()=>this.läs(t,n+1));this.api.say('',t)}
+  led(){this.läs(this.m.l[this.l]);this.api.countdown(this.l===4?17000:LTID,()=>this.fram());this.api.refresh()}
   fram(){if(this.step!=='led')return;if(this.l<4){this.l++;this.api.sfx('pop');resefilm.nyLed(this.l===4?17000:LTID);return this.led()}
     // De som bromsat i sista stund hinner skriva klart.
     if(Object.values(this.br).some((b:any)=>b.t==null)){this.step='skriv';this.api.countdown(12000,()=>this.facit());return this.api.refresh()}this.facit()}
