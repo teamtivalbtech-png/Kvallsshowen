@@ -106,3 +106,9 @@ html.vidon .tunnel>i{animation-iteration-count:infinite!important}html.lite2 .tu
 .tunnel{background:#040207}.tunnel:before{content:'';position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(#04020766,#04020799),url(/art/spar-tunnel.jpg) center/cover;transform-origin:50% 51%;animation:framåt 7s cubic-bezier(.4,0,.8,.6) both}@keyframes framåt{from{transform:scale(1)}to{transform:scale(2.4)}}.tunnel>i{border-width:.9vh}
 html.lite2 .tunnel:before{animation:none}
 .tv .intro{padding-top:5.5vh}
+
+/* Tunneln mellan två filmbitar ligger bakom ledtråden */
+.tunnel.tyst{z-index:2;animation:fadein .25s both}
+.ytbox.still .ytcover i{display:none}
+/* Blundbion: står filmen still visas kortet i stället för spelarens knappar */
+.ytbox.blind:not(.live){visibility:hidden}.blkort{position:absolute;inset:0;border-radius:1.6vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;text-align:center;background:radial-gradient(circle at 50% 40%,#5b1626,#12060d)}.blkort u{text-decoration:none;font-size:16vh;line-height:1.1}.blkort b{max-width:90%;font-family:'Bowlby One',serif;font-weight:400;font-size:min(3.4vw,6vh);line-height:1.15;color:var(--gold)}

@@ -44,8 +44,10 @@ const BIO=(FILMS as any[]).filter(f=>f.v?.length);
 class Blund extends RB{
   qms=60000;revealMs=9500;mood='';live=false;tip=false;o:string[]=[];
   start(){this.setup();this.api.music('');this.nextRound()}
-  setup(){this.items=take(this.api,'blund',BIO,this.api.n(7))}
-  begin(){const f=this.cur,i=this.idx;this.live=false;this.tip=false;const near=shuffle(BIO.filter(x=>x.t!==f.t&&Math.abs(x.y-f.y)<13));this.o=shuffle([f.t,...[...near,...shuffle(BIO)].map((x:any)=>x.t).filter((t:string,k:number,a:string[])=>t!==f.t&&a.indexOf(t)===k).slice(0,5)]);this.api.after(27000,()=>{if(this.idx===i&&this.phase==='q'&&!this.live)this.go(true)})}
+  reserv:any[]=[];setup(){const n=this.api.n(7),l=take(this.api,'blund',BIO,n+3);this.items=l.slice(0,n);this.reserv=l.slice(n)}
+  /** Gick ingen av filmens trailers att spela tas en annan film. Tog den slut mitt i låter vi frågan gå vidare. */
+  borta(){if(this.phase!=='q'||this.live)return;const r=this.reserv.shift();if(!r)return this.go(true);this.items[this.idx]=r;this.begin();this.api.refresh()}
+  begin(){const f=this.cur,i=this.idx;this.live=false;this.tip=false;const near=shuffle(BIO.filter(x=>x.t!==f.t&&Math.abs(x.y-f.y)<13));this.o=shuffle([f.t,...[...near,...shuffle(BIO)].map((x:any)=>x.t).filter((t:string,k:number,a:string[])=>t!==f.t&&a.indexOf(t)===k).slice(0,5)]);this.api.after(45000,()=>{if(this.idx===i&&this.cur===f&&this.phase==='q'&&!this.live)this.go(true)})}
   /** Klockan börjar först när ljudet hörs på tv:n. */
   go(mute=false){if(this.live||this.phase!=='q')return;this.live=true;this.t0=this.api.now();const i=this.idx;if(mute)this.tip=true;this.api.countdown(30000,()=>this.close());this.api.after(16000,()=>{if(this.idx===i&&this.phase==='q'&&!this.tip){this.tip=true;this.api.sfx('pop');this.api.refresh()}});this.api.refresh()}
   timeUp(){this.close()}
@@ -54,7 +56,7 @@ class Blund extends RB{
   score(){this.api.players().forEach(p=>{const a=this.ans[p.id];if(a?.v===this.cur.t){a.s=pts(a.t,30000);this.api.award(p.id,a.s)}})}
   result(p:string){const a=this.ans[p];return{k:'wait',msg:a?.s?`Rätt! +${a.s}`:a?'Fel':'Inget svar',sub:`${this.cur.t} (${this.cur.y})`,big:a?.s?'🍿':'🙈',key:'r'+this.idx}}
 }
-const BlundTv=({g,show}:any)=>{const f=g.cur;if(!f)return null;const rev=g.phase==='reveal';return <div className={'ny blund'+(rev?' open':'')}><div className="nybar"><b>Blundbion {g.idx+1}/{g.items.length}</b></div><div className="blscreen"><FilmClip key={f.t} ids={f.v} big cls="blind" from={14} onPlay={()=>g.go()} onGone={()=>g.go(true)}/><div className="blcur"><i/><i/><div>{g.live?<Vis ok/>:<div className="spin"/>}<p>{g.live?'Lyssna. Vilken film är det?':'Trailern laddas…'}</p>{g.tip&&!rev&&<em>{f.e}</em>}</div></div></div><div className="blside">{rev?<><h1 className="qt">{f.t}</h1><p className="lead">Hade premiär {f.y}</p></>:<h2 className="blq">Vilken film hör du?</h2>}<Opts g={g} list={g.o} right={rev?f.t:null}/><Answered g={g} show={show}/></div></div>};
+const BlundTv=({g,show}:any)=>{const f=g.cur;if(!f)return null;const rev=g.phase==='reveal';return <div className={'ny blund'+(rev?' open':'')}><div className="nybar"><b>Blundbion {g.idx+1}/{g.items.length}</b></div><div className="blscreen"><FilmClip key={f.t} ids={f.v} big cls="blind" from={9} loop onPlay={()=>g.go()} onGone={()=>g.borta()}/><div className="blkort"><u>{f.e}</u><b>{rev?f.t:''}</b></div><div className="blcur"><i/><i/><div>{g.live?<Vis ok/>:<div className="spin"/>}<p>{g.live?'Lyssna. Vilken film är det?':'Trailern laddas…'}</p>{g.tip&&!rev&&<em>{f.e}</em>}</div></div></div><div className="blside">{rev?<><h1 className="qt">{f.t}</h1><p className="lead">Hade premiär {f.y}</p></>:<h2 className="blq">Vilken film hör du?</h2>}<Opts g={g} list={g.o} right={rev?f.t:null}/><Answered g={g} show={show}/></div></div>};
 
 // — Pusselracet —
 const BILD=[...(credits as any[]).map(x=>({...x,src:'/img/'+x.file})),...(geo as any[]).map(x=>({...x,src:'/geo/'+x.file}))];

@@ -78,7 +78,7 @@ Notting Hill|1999|📚||4RI0QvaGoiI,h_daSz5FZYs,sn-m50RUf_Q
 Love Actually|2003|🎄||H9Z3_ifFheQ,LbDBV9TXot0,EElIawHIbSQ
 La La Land|2016|🎹||0pdqf4P9MB8,je0aAf2f8XQ,76ULWmMfHcU
 The Greatest Showman|2017|🎪||EodWwczRIe4,KTNtpYQPlhE,kTXV-7-Qt7I
-Bohemian Rhapsody|2018|👑||CwAjcU2_maI,NOg7V6Pwh1s,mQzE4o6RsN4
+Bohemian Rhapsody|2018|👑||NOg7V6Pwh1s,mQzE4o6RsN4
 Parasit|2019|🪨|Parasite|5xH0HfJHsaY,draI1BPev9g,SEUXfv87Wpk
 Get Out|2017|☕||DzfpyUB60YY,xGxHWNZr4TI,oB6HNuKxLmo
 It|2017|🎈||o97Ph_1ECD0,7no56Zw1e20,xKJmEC5ieOk
@@ -123,7 +123,7 @@ Matilda|1996|📚||1UigDLytK5A,MdC_YMvYZyI,9fkHrNP9TGk
 Mrs. Doubtfire|1993|👵||7Q9FBlRRh50,jDE6fj6-QeQ,Ec3vg-n9yK8
 Midsommar|2019|🌼||xb-lGS5RV5A,_6GqFxbWas8,mhJEO202rDg
 Fucking Åmål|1998|🏫|Show Me Love|WimnT_uKp64,ERf8VCvo4Ho
-Jalla! Jalla!|2000|🌯||oV-KgVNO9C0
+Jalla! Jalla!|2000|🌯||
 Tillsammans|2000|☮️|Together|HYeFFuxaH44,tD7Wv1q-S18,_Jab2Cjst-k
 Så som i himmelen|2004|🎶|As It Is in Heaven|C-INid-Zht8,YvsMjwgTU3c,lWE0r3be2-g
 Låt den rätte komma in|2008|🩸|Let the Right One In|o2LywKbT5oM,BoPJJSXZDEM,OI15YOm95Ro

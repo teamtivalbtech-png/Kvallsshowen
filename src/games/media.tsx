@@ -57,7 +57,6 @@ const CLIPS=[
  {id:'txqiwrbYGrs',t:'David efter tandläkaren',start:9,stop:18,after:10,a:'David undrar om det här är på riktigt',w:['Han somnar direkt','Han hoppar ur bilen','Han börjar gråta av skratt']},
  {id:'OQSNhk5ICTI',t:'Double Rainbow',start:7,stop:16,after:9,a:'Han blir helt överväldigad av lycka',w:['Han börjar bygga ett tält','En björn dyker upp','Han lägger av att filma']},
  {id:'dQw4w9WgXcQ',t:'Klippet alla blivit lurade av',start:6,stop:14,after:8,a:'Rick sjunger att han aldrig ska ge dig upp',w:['Han tar av sig rocken','Han ramlar','Polisen kommer']},
- {id:'LU8DDYz68kM',t:'Battle at Kruger',start:240,stop:250,after:10,a:'Bufflarna kommer tillbaka och jagar bort lejonen',w:['En elefant räddar kalven','Turisterna ingriper','Lejonen flyr över floden']},
  {id:'jxzD_XU6N74',t:'Ola vid stugan i Hälsingland',start:0,stop:6,after:9,a:'En björn rusar fram ur buskarna',w:['Han hittar en älg','Grannen kommer och skäller','Han ramlar i bäcken']},
  {id:'gRrqzIYS-44',t:'Kaj badar',start:0,stop:6,after:9,a:'Kaj simmar ur bild och Eva ropar efter honom',w:['Kaj dyker och kommer aldrig upp','Eva ramlar i sjön','En båt kör förbi']},
  {id:'ZIbLMBodWfw',t:'Peter Forsberg, OS-finalen 1994',start:0,stop:4,after:9,a:'Han fintar med ena handen och sätter pucken',w:['Han skjuter över målet','Målvakten räddar','Han tappar pucken']},
@@ -67,7 +66,7 @@ const CLIPS=[
 let ytLoad:Promise<void>|null=null;const yt=()=>ytLoad||=new Promise(ok=>{(window as any).onYouTubeIframeAPIReady=()=>ok();const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{};document.head.appendChild(s)});
 export class Next extends RB{qms=120000;get pr(){return 'Vad händer sen?'}kick='Vad händer sen?';revealMs=9000;o:string[]=[];ready=false;fallback=false;
  setup(){this.items=this.api.used('clip',this.api.n(4),CLIPS.length).map((i:number)=>CLIPS[i])}
- begin(){const c=this.cur;if(c.id&&!c.adj){c.adj=1;let o=0;try{o=Math.max(-9,Math.min(9,+(localStorage.getItem('ks-clip-'+c.id)||0)||0))}catch{};c.stop=Math.max(2,c.stop+o);c.start=Math.max(0,c.stop-10)}this.ready=false;this.fallback=false;this.revealMs=(c.after+1)*1000;this.o=shuffle([c.a,...c.w]);const i=this.idx;this.api.after(Math.max(9000,(c.stop-c.start)*1000+7000),()=>{if(this.idx===i&&!this.ready){this.fallback=true;this.open()}})}
+ begin(){const c=this.cur;if(c.id&&!c.adj){c.adj=1;let o=0;try{o=Math.max(-9,Math.min(9,+(localStorage.getItem('ks-clip-'+c.id)||0)||0))}catch{};c.stop=Math.max(2,c.stop+o);c.start=Math.max(0,c.stop-10)}this.ready=false;this.fallback=false;this.revealMs=(c.after+1)*1000+(c.id&&!c.bak?5000:0);this.o=shuffle([c.a,...c.w]);const i=this.idx;this.api.after(Math.max(9000,(c.stop-c.start)*1000+7000)+(c.id?17000:0),()=>{if(this.idx===i&&!this.ready){this.fallback=true;this.open()}})}
  open(){if(this.ready)return;this.ready=true;this.t0=this.api.now();this.api.countdown(12000,()=>this.close());this.api.refresh()}
  onInput(p:string,d:any){if(this.phase==='reveal'&&(d.a==='tidigare'||d.a==='senare')&&this.cur.id){if(p!==this.api.host()||this.cur.tuned)return;this.cur.tuned=1;const k='ks-clip-'+this.cur.id;try{const o=Math.max(-9,Math.min(9,(+(localStorage.getItem(k)||0)||0)+(d.a==='tidigare'?-3:3)));localStorage.setItem(k,String(o))}catch{};this.api.sfx('tick');this.api.refresh();return}if(this.ready)super.onInput(p,d)}
  ask(p:string){return this.ready?{k:'choice',prompt:this.pr,opts:this.o.map(o=>({id:o,label:o})),sel:this.sel(p)}:{k:'wait',msg:'Titta på tv:n',sub:'Klippet stannar snart',big:'📺',key:'v'+this.idx}}
@@ -75,12 +74,12 @@ export class Next extends RB{qms=120000;get pr(){return 'Vad händer sen?'}kick=
  result(p:string){const m=this.ans[p]?.v===this.cur.a?'Rätt!':this.ans[p]?'Fel':'Inget svar';return this.cur.id&&!this.cur.emoji&&p===this.api.host()&&!this.cur.tuned?{k:'actions',key:'r'+this.idx,title:m,body:`${this.cur.a}. Pausade klippet för sent eller tidigt?`,btns:[{id:'tidigare',label:'Pausa 3 s tidigare'},{id:'senare',label:'Pausa 3 s senare'}]}:{k:'wait',msg:m,sub:this.cur.a,key:'r'+this.idx}}}
 const Y:any={p:null,box:null,sound:false,cb:null};
 class Reel extends Next{spare:any[]=[];kick='Klippkampen';get pr(){return this.cur.t}
- item(r:any){const s=r.s??22;return{id:r.id,start:s,stop:s+10,after:3,t:'Vilken film eller serie?',a:r.a,w:shuffle(r.w).slice(0,5)}}
+ item(r:any){const s=r.s??22;return{id:r.id,start:s,stop:s+10,after:3,bak:1,t:'Vilken film eller serie?',a:r.a,w:shuffle(r.w).slice(0,5)}}
  // Går ett klipp inte att spela tas ett reservklipp i stället.
  badClip(){const r=this.spare.shift();if(!r)return false;this.items[this.idx]=this.item(r);this.items[this.idx+1]={text:1,t:r.fq,a:r.fa,w:r.fw};this.begin();this.api.refresh();return true}
  setup(){const seen=new Set();const m=this.api.n(3);const all=this.api.used('reel',m+4,REELS.length).map((i:number)=>REELS[i]).filter((r:any)=>!seen.has(r.a)&&seen.add(r.a));const rs=all.slice(0,m);this.spare=all.slice(m);const es=this.api.used('emoji',m+1,EMOJI.length).map((i:number)=>EMOJI[i]);const it:any[]=[];rs.forEach((r:any,i:number)=>{it.push(this.item(r));it.push({text:1,t:r.fq,a:r.fa,w:r.fw});if(es[i])it.push({emoji:es[i].emoji,t:'Gissa från emojis',a:es[i].a,w:es[i].w})});this.items=it}
- begin(){const c=this.cur;if(c.id)return super.begin();this.fallback=false;this.ready=false;this.revealMs=4500;this.o=shuffle([c.a,...c.w]);this.open()}}
-function ytPlayer(){return new Promise<any>(ok=>{if(Y.p)return ok(Y.p);Y.box=document.createElement('div');Y.box.className='ytbox';const d=document.createElement('div');Y.box.appendChild(d);const cv=document.createElement('div');cv.className='ytcover';cv.innerHTML='<i></i>';Y.box.appendChild(cv);(document.querySelector('.tv')||document.body).appendChild(Y.box);const P=new ((window as any).YT.Player)(d,{width:'100%',height:'100%',host:'https://www.youtube-nocookie.com',playerVars:{autoplay:0,controls:0,rel:0,modestbranding:1,playsinline:1,iv_load_policy:3,disablekb:1,fs:0,origin:location.origin},events:{onReady:(e:any)=>{Y.p=e.target;ok(Y.p)},onStateChange:(e:any)=>{if(e.data===1&&isBg()){try{e.target.pauseVideo()}catch{}bgY=true}Y.cb?.(e.data)},onError:()=>Y.err?.()}});try{P.getIframe?.().setAttribute('allow','autoplay; encrypted-media; picture-in-picture')}catch{}})}
+ begin(){const c=this.cur;this.qms=c.id?120000:20000;if(c.id)return super.begin();this.fallback=false;this.ready=false;this.revealMs=4500;this.o=shuffle([c.a,...c.w]);this.open()}}
+function ytPlayer(){return new Promise<any>(ok=>{if(Y.p)return ok(Y.p);Y.box=document.createElement('div');Y.box.className='ytbox';const d=document.createElement('div');Y.box.appendChild(d);const cv=document.createElement('div');cv.className='ytcover';cv.innerHTML='<i></i>';Y.box.appendChild(cv);(document.querySelector('.tv')||document.body).appendChild(Y.box);const P=new ((window as any).YT.Player)(d,{width:'100%',height:'100%',host:'https://www.youtube-nocookie.com',playerVars:{autoplay:0,controls:0,rel:0,modestbranding:1,playsinline:1,iv_load_policy:3,disablekb:1,fs:0,origin:location.origin},events:{onReady:(e:any)=>{Y.p=e.target;ok(Y.p)},onStateChange:(e:any)=>{if(e.data!==1){Y.brott=(Y.brott||0)+1;Y.box?.classList.remove('live')}if(e.data===1&&isBg()){try{e.target.pauseVideo()}catch{}bgY=true}Y.cb?.(e.data)},onError:(e:any)=>Y.err?.(e?.data)}});try{P.getIframe?.().setAttribute('allow','autoplay; encrypted-media; picture-in-picture')}catch{}})}
 const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
 const V:any={el:null,on:false};
 // Körs i tv:ns startklick. Då får spelaren rätt att spela med ljud resten av kvällen.
@@ -99,42 +98,59 @@ function Vf({g}:any){const box=useRef<HTMLDivElement>(null),c=g.cur;const[on,set
  useEffect(()=>{if(g.phase==='reveal')V.el?.play().catch(()=>{})},[g.phase]);
  useEffect(()=>{if(!muted)return;const f=()=>{V.el.muted=false;setM(false);V.el.play().catch(()=>{})};window.addEventListener('pointerdown',f);window.addEventListener('keydown',f);return()=>{window.removeEventListener('pointerdown',f);window.removeEventListener('keydown',f)}},[muted]);
  return <><div className="yt" ref={box}/>{muted&&<div className="big vsound">🔊 Tryck för ljud</div>}{!on&&!g.ready&&<div className="vload">Laddar klippet…</div>}</>}
-// Telefonlayouten av YouTube (många tv-webbläsare) visar titeln de första sekunderna. Då startar klippet tidigare bakom skyddet.
-const lead=/Android|Mobile/i.test(navigator.userAgent)&&!/KvallsshowenTV/.test(navigator.userAgent)?3.5:0;
-function Yt({g}:any){const box=useRef<HTMLDivElement>(null),c=g.cur;const[on,setOn]=React.useState(false);const[muted,setM]=React.useState(false);
- useEffect(()=>{let t:any,live=true,tried=1,t0=Date.now();Y.err=()=>{if(g.badClip?.())return;g.fallback=true;g.open()};const place=()=>{if(!Y.box||!box.current)return;const r=box.current.getBoundingClientRect();document.documentElement.classList.add('vidon');Object.assign(Y.box.style,{display:'block',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
-   // Spelaren görs större än rutan så att YouTubes titel och logga hamnar utanför bild. Inga transforms: videon syns annars inte i tv-appen.
-   const f=Y.box.querySelector('iframe') as HTMLIFrameElement|null;if(f&&!Y.box.classList.contains('gatehit')){const H=r.height+190,W=Math.max(r.width,H*16/9);Object.assign(f.style,{width:W+'px',height:H+'px',left:(r.width-W)/2+'px',top:(r.height-H)/2+'px'})}};
-  yt().then(ytPlayer).then((p:any)=>{if(!live)return;place();const silent=(on:boolean)=>{setM(on);Y.box?.classList.toggle('tap',on)};let checking=false;
+// YouTube lämnar ibland bara ut filmens första minut. Allt som visas måste därför ligga före SLUT.
+const SLUT=53;
+// Titel och pausknapp syns i drygt fyra sekunder efter varje start och hopp. Så länge hålls rutan täckt.
+const KNAPP=4500,FÖRE=4.6;
+/** Hur länge filmen har rullat utan avbrott, i ms. Tiden måste gå framåt på riktigt: spelaren kan säga att den spelar fast bilden står still. Varje avbrott, även kort buffring, kan ta fram titeln igen och nollställer därför klockan. */
+const rullmätare=()=>{let s=0,c=-1,sist=0,brott=Y.brott;return()=>{const p=Y.p,n=Date.now(),ps=p?.getPlayerState?.(),ct=p?.getCurrentTime?.()||0;if(brott!==Y.brott){brott=Y.brott;s=0}if(ps===1){if(ct!==c){c=ct;sist=n}if(!s)s=n}else s=0;if(s&&n-sist>1600)s=0;return s?n-s:0}};
+/** Undertexter slås på av sig själva när ljudet är av, och de kan avslöja svaret. */
+const utanText=()=>{try{Y.p?.unloadModule?.('captions')}catch{}};
+// Spelaren görs större än rutan så att YouTubes titel och logga hamnar utanför bild. Inga transforms: videon syns annars inte i tv-appen.
+const placera=(el:HTMLElement|null)=>{if(!Y.box||!el)return;const r=el.getBoundingClientRect();document.documentElement.classList.add('vidon');Object.assign(Y.box.style,{display:'block',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});const f=Y.box.querySelector('iframe') as HTMLIFrameElement|null;if(f&&!Y.box.classList.contains('gatehit')){const H=r.height+190,W=Math.max(r.width,H*16/9);Object.assign(f.style,{width:W+'px',height:H+'px',left:(r.width-W)/2+'px',top:(r.height-H)/2+'px'})}};
+const packaIhop=()=>{try{Y.p?.pauseVideo?.();Y.p?.setPlaybackRate?.(1)}catch{}if(Y.box){Y.box.style.zIndex='';Y.box.style.display='none';Y.box.classList.remove('tap','live','resa','blind','still')}document.documentElement.classList.remove('vidon')};
+/** Visar klippet till stoppet. c.bak: filmen rullar vidare bakom skyddet under frågan och visas direkt igen vid svaret. Annars pausas den och fortsätter efter svaret. */
+function Yt({g}:any){const box=useRef<HTMLDivElement>(null),c=g.cur;const[on,setOn]=React.useState(false);const[muted,setM]=React.useState(false);const[ut,setUt]=React.useState(false);const R=useRef<any>({});
+ useEffect(()=>{let t:any,live=true,tried=1,t0=Date.now();const L=R.current={läge:'in',mät:rullmätare()} as any;Y.err=()=>{if(!live||g.ready)return;if(g.badClip?.())return;g.fallback=true;g.open()};
+  // Börjar klippet för tidigt för att hinna gömma titeln spelas de första sekunderna långsamt bakom skyddet.
+  const F=c.start,från=F>=FÖRE?F-FÖRE:0,r0=F>=FÖRE?1:F>=3.4?.75:F>=2.3?.5:.25;const fart=(r:number)=>{L.fart=r;try{Y.p?.setPlaybackRate?.(r)}catch{}};L.sätt=fart;
+  yt().then(ytPlayer).then((p:any)=>{if(!live)return;placera(box.current);const silent=(on:boolean)=>{setM(on);Y.box?.classList.toggle('tap',on)};let checking=false;
    let gave=false;const check=()=>{if(checking||gave||!live)return;if(!p.isMuted?.())return silent(false);checking=true;p.unMute();setTimeout(()=>{checking=false;if(!live)return;if(p.isMuted?.()||p.getPlayerState?.()===2){gave=true;p.mute();if(!g.ready)p.playVideo();silent(true)}else silent(false)},700)};
-   Y.cb=(s:number)=>{setOn(s===1);if(s===0&&!g.ready){g.open();return}if(s===1)check();else if(s===2&&!g.ready&&tried===1&&!checking){if(Y.box?.classList.contains('tap')){gave=false;p.unMute();p.playVideo();silent(false)}else{tried=2;p.mute();silent(true);p.playVideo()}}};Y.v=0;p.unMute();p.setVolume(0);p.loadVideoById({videoId:c.id,startSeconds:Math.max(0,c.start-lead)});
-   let clipT0=0,nudged=false;t=setInterval(()=>{place();{const near=!g.ready&&clipT0>0&&c.stop-(p.getCurrentTime?.()||0)<.7,want=near?0:hostState.talking?21:70;Y.v=Y.v==null?want:Y.v+Math.max(-7,Math.min(7,want-Y.v));p.setVolume?.(Math.round(Y.v))}const ps=p.getPlayerState?.();
-    // Skärmen täcks tills klippet verkligen rullar: YouTube visar annars titeln, alltså svaret, medan det laddar.
-    if(ps===1&&(p.getCurrentTime?.()||0)>=(lead?c.start:c.start+.3))Y.box?.classList.add('live');else if(ps!==3)Y.box?.classList.remove('live');if(isBg()){t0+=120;if(clipT0)clipT0+=120;return}if(!clipT0&&!g.ready&&Date.now()-t0>16000){clearInterval(t);Y.err?.();return}
-    if(tried===1&&!clipT0&&ps!==1&&ps!==3){const w=Date.now()-t0;if(w>3500&&!nudged){nudged=true;p.playVideo()}if(w>9000){tried=2;p.mute();silent(true);p.playVideo()}}if(!clipT0&&p.getPlayerState?.()===1)clipT0=Date.now();if(!g.ready&&(p.getCurrentTime()>=c.stop||(clipT0&&Date.now()-clipT0>10000+lead*1000))){tried=3;p.pauseVideo();g.open()}},120)});
-  return()=>{live=false;clearInterval(t);Y.cb=null;try{Y.p?.pauseVideo();if(Y.box){Y.box.style.display='none';document.documentElement.classList.remove('vidon');Y.box.classList.remove('tap','live')}}catch{}}},[c.id]);
+   Y.cb=(s:number)=>{if(s===1){utanText();if(p.getPlaybackRate?.()!==L.fart)fart(L.fart)}if(s===0&&!g.ready){L.läge='slut';g.open();return}if(s===1)check();else if(s===2&&!g.ready&&tried===1&&!checking){if(Y.box?.classList.contains('tap')){gave=false;p.unMute();p.playVideo();silent(false)}else{tried=2;p.mute();silent(true);p.playVideo()}}};Y.v=0;p.unMute();p.setVolume(0);p.loadVideoById({videoId:c.id,startSeconds:från});fart(r0);
+   let clipT0=0,nudged=false;t=setInterval(()=>{placera(box.current);const ps=p.getPlayerState?.(),ct=p.getCurrentTime?.()||0,rull=L.mät();
+    const syns=(L.läge==='visa'||L.läge==='ut')&&rull>=KNAPP;Y.box?.classList.toggle('live',syns);Y.box?.classList.toggle('still',!!g.ready);
+    {const want=!syns||L.läge==='visa'&&c.stop-ct<.7?0:hostState.talking?21:70;Y.v+=Math.max(-14,Math.min(7,want-Y.v));p.setVolume?.(Math.round(Y.v))}
+    if(isBg()){t0+=120;if(clipT0)clipT0+=120;return}
+    {const d=p.getDuration?.()||0;if(d>F+3&&c.stop>d-1.2)c.stop=d-1.2}if(ct>=SLUT&&ps===1){p.pauseVideo();L.läge='slut';if(!g.ready)g.open();return}
+    if(L.läge==='in'){if(rull>=KNAPP&&ct>=F-.1){L.läge='visa';fart(1);clipT0=Date.now();setOn(true);return}
+     const w=Date.now()-t0;if(w>20000){clearInterval(t);Y.err?.();return}
+     if(tried===1&&ps!==1&&ps!==3){if(w>3500&&!nudged){nudged=true;p.playVideo()}if(w>9000){tried=2;p.mute();silent(true);p.playVideo()}}return}
+    if(L.läge==='visa'&&(ct>=c.stop||Date.now()-clipT0>(c.stop-F)*1000+7000)){L.läge='väntar';tried=3;if(!c.bak)p.pauseVideo();g.open();return}
+    if(L.läge==='åter'&&rull>=KNAPP){L.läge='ut';fart(1)}
+    if(L.läge==='ut')setUt(true)},120)}).catch(()=>{});
+  return()=>{live=false;clearInterval(t);Y.cb=null;Y.err=null;packaIhop()}},[c.id]);
  useEffect(()=>{snd.music('lobby');if(!muted)snd.duck(true);return()=>snd.duck(false)},[muted]);
- useEffect(()=>{if(g.phase==='reveal')try{Y.p?.playVideo()}catch{}},[g.phase]);
+ useEffect(()=>{const L=R.current;if(g.phase!=='reveal'||L.läge!=='väntar')return;if(c.bak&&Y.p?.getPlayerState?.()===1){L.läge='ut';return}L.läge='åter';L.mät=rullmätare();try{L.sätt(c.bak?1:.25);Y.p?.playVideo()}catch{}},[g.phase]);
  const sound=()=>{try{Y.sound=true;Y.p.unMute();Y.p.setVolume(70);Y.p.playVideo();setM(false)}catch{}};
  useEffect(()=>{if(!muted)return;window.addEventListener('pointerdown',sound);window.addEventListener('keydown',sound);return()=>{window.removeEventListener('pointerdown',sound);window.removeEventListener('keydown',sound)}},[muted]);
- return <><div className="yt" ref={box}/>{muted&&<div className="big vsound">🔊 Tryck på videon för ljud</div>}{!on&&!g.ready&&<div className="vload">Laddar klippet…</div>}</>}
-/** Riktig resefilm i helskärm till På spåret, utan ljud. Filmen täcks tills den rullar på rätt ställe, så att YouTubes titel aldrig syns. */
-export function ResaVid({id,s,fart=1.5,onLive,onFail}:any){const box=useRef<HTMLDivElement>(null);const cb=useRef<any>({});cb.current={onLive,onFail,fart};
- useEffect(()=>{let live=true,klar=false,sökt=0,rullat=0,t0=Date.now(),knuff=0,mål=0;
-  const göm=()=>{try{Y.p?.pauseVideo?.()}catch{}if(Y.box){Y.box.style.display='none';Y.box.classList.remove('live','resa')}document.documentElement.classList.remove('vidon')};
-  const fel=()=>{if(!live||klar)return;live=false;clearInterval(t);göm();cb.current.onFail?.(!Y.p)};
-  const plats=()=>{if(!Y.box||!box.current)return;const r=box.current.getBoundingClientRect();document.documentElement.classList.add('vidon');Y.box.classList.add('resa');Object.assign(Y.box.style,{display:'block',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});const f=Y.box.querySelector('iframe') as HTMLIFrameElement|null;if(f){const H=r.height+190,W=Math.max(r.width,H*16/9);Object.assign(f.style,{width:W+'px',height:H+'px',left:(r.width-W)/2+'px',top:(r.height-H)/2+'px'})}};
-  let redo=false;Y.err=fel;yt().then(ytPlayer).then((p:any)=>{if(!live)return;Y.box.classList.remove('live','tap');plats();try{p.mute?.()}catch{}Y.cb=(n:number)=>{if(!live)return;if(n===0){p.seekTo(Math.max(0,(p.getDuration?.()||100)*.1),true);p.playVideo()}else if(n===2&&!isBg())p.playVideo()};p.loadVideoById({videoId:id,startSeconds:0});redo=true;t0=Date.now()}).catch(()=>{});
-  const t=setInterval(()=>{if(isBg()){t0+=150;return}const w=Date.now()-t0;if(!redo){if(w>6500)fel();return}const p=Y.p;plats();const ps=p.getPlayerState?.(),nu=p.getCurrentTime?.()||0,dur=p.getDuration?.()||0;
-   if(!klar&&w>14000){fel();return}
-   if(ps!==1&&ps!==3&&w>2500&&Date.now()-knuff>2500){knuff=Date.now();try{p.mute?.();p.playVideo()}catch{}}
-   if(ps!==1){rullat=0;return}
-   if(!sökt){if(dur<20)return;sökt=1;mål=Math.max(8,dur*s);p.seekTo(mål,true);try{p.setPlaybackRate?.(cb.current.fart)}catch{}return}
-   if(nu<mål)return;rullat=rullat||Date.now();
-   if(!klar&&Date.now()-rullat>(lead?3900:1500)){klar=true;Y.box?.classList.add('live');cb.current.onLive?.()}},150);
-  return()=>{live=false;clearInterval(t);Y.cb=null;Y.err=null;göm()}},[id]);
+ return <><div className="yt" ref={box}/>{muted&&<div className="big vsound">🔊 Tryck på videon för ljud</div>}{!on&&!g.ready&&<div className="vload">Laddar klippet…</div>}{g.phase==='reveal'&&!ut&&<div className="frz on">{c.bak?c.a:'Så här gick det'}</div>}</>}
+/** Riktiga resefilmer i helskärm till På spåret, utan ljud. segs = bitar {id,a,b} i sekunder som spelas i tur och ordning, om och om igen. Mellan bitarna åker tåget genom en tunnel, så att YouTubes titel aldrig syns. */
+export function ResaVid({segs,fart=1,onLive,onFail,onBad}:any){const box=useRef<HTMLDivElement>(null);const cb=useRef<any>({});cb.current={onLive,onFail,onBad,fart};const[tun,setTun]=React.useState(false);
+ useEffect(()=>{let live=true,klar=false,redo=false,syns=false,i=-1,T=Date.now(),knuff=0,text=0,mät=rullmätare(),laddad='';const bort=new Set<string>(),miss:any={};
+  const slut=()=>{if(!live)return;live=false;clearInterval(t);Y.cb=null;Y.err=null;packaIhop();setTun(false);cb.current.onFail?.(!Y.p)};
+  const täck=()=>{syns=false;Y.box?.classList.remove('live');if(klar)setTun(true)};
+  const nästa=()=>{if(!live)return;if(segs.every((s:any)=>bort.has(s.id)))return slut();täck();do i=(i+1)%segs.length;while(bort.has(segs[i].id));const s=segs[i],p=Y.p,från=Math.max(0,s.a-FÖRE);mät=rullmätare();T=knuff=Date.now();try{if(laddad===s.id&&p.getPlayerState()===1)p.seekTo(från,true);else p.loadVideoById({videoId:s.id,startSeconds:från});laddad=s.id;p.setPlaybackRate?.(cb.current.fart)}catch{}};
+  const fel=(kod?:any)=>{if(!live||!redo)return;const id=segs[i]?.id;miss[id]=(miss[id]||0)+1;const död=[2,100,101,150,153].includes(kod);if(död||miss[id]>1)bort.add(id);if(död)cb.current.onBad?.(id);laddad='';nästa()};
+  Y.err=fel;yt().then(ytPlayer).then((p:any)=>{if(!live)return;Y.box.classList.remove('live','tap');Y.box.classList.add('resa');placera(box.current);try{p.mute?.()}catch{}Y.cb=(n:number)=>{if(!live)return;if(n===1)utanText();else if(n===0)nästa();else if(n===2&&!isBg())p.playVideo()};redo=true;nästa()}).catch(()=>{});
+  const t=setInterval(()=>{if(isBg()){T+=150;return}const n=Date.now();if(!redo){if(n-T>9000)slut();return}const p=Y.p,s=segs[i],ps=p.getPlayerState?.(),ct=p.getCurrentTime?.()||0,rull=mät();Y.box.classList.add('resa');placera(box.current);
+   if(ps===1&&n-text>1500){text=n;utanText()}
+   if(ps!==1&&ps!==3&&n-knuff>2500){knuff=n;try{p.mute?.();p.playVideo()}catch{}}
+   if(syns){if(ct>=s.b||ct>=SLUT)return nästa();if(!rull){täck();T=n}return}
+   if(rull>=KNAPP&&ct>=s.a-.2){syns=true;miss[s.id]=0;Y.box.classList.add('live');setTun(false);if(!klar){klar=true;cb.current.onLive?.()}return}
+   if(n-T>(ps===3||rull?17000:10000))fel()},150);
+  return()=>{live=false;clearInterval(t);Y.cb=null;Y.err=null;packaIhop()}},[]);
  useEffect(()=>{try{Y.p?.setPlaybackRate?.(fart)}catch{}},[fart]);
- return <div className="spvid" ref={box}/>}
+ return <><div className="spvid" ref={box}/>{tun&&<div className="tunnel tyst">{[0,1,2,3,4].map(i=><i key={i} style={{animationDelay:-i*.5+'s'}}/>)}</div>}</>}
 export const NextTv=({g,show}:any)=>{const c=g.cur;if(c.text||c.emoji)return <Stage kicker={`Klippkampen ${g.idx+1}/${g.items.length}`} title={c.t}>{c.emoji&&<div className="emoji e3">{c.emoji}</div>}<Opts g={g} list={g.o} right={g.phase==='reveal'?c.a:null}/><Answered g={g} show={show}/></Stage>;return <div className="nx"><div className="vid" key={g.idx}>{g.fallback?<div className="vfb">Videon kunde inte spelas</div>:c.file?<Vf g={g}/>:<Yt g={g}/>}{g.ready&&g.phase==='q'&&<div className="frz on">{g.pr}</div>}{c.by&&<small className="vby">Klipp: {c.by}</small>}</div><Stage kicker={`${g.kick} ${g.idx+1}/${g.items.length}`} title={c.t}>{g.ready?<Opts g={g} list={g.o} right={g.phase==='reveal'?c.a:null}/>:<p className="lead">Titta noga. Klippet stannar snart.</p>}<Answered g={g} show={show}/></Stage></div>};
 const km=(a:number,b:number,c:number,d:number)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
 const mx=(lng:number)=>(lng+180)/360*100,my=(lat:number)=>(85-lat)/145*100;
@@ -157,18 +173,24 @@ export const MEDIAG=[
 {id:'zoom',title:'Zooma ut',tag:'Från närbild till helhet',how:'Bilden zoomas ut. Svara tidigt för mest poäng.',cat:'Bild',icon:'🔍',mins:4,make:(a:any)=>new Zoom(a),Tv:ZoomTv},
 {id:'next',title:'Vad händer sen?',tag:'Klippet fryser',how:'Ett kort klipp stannar. Gissa vad som händer sen.',cat:'Bild',icon:'⏸️',mins:4,make:(a:any)=>new Next(a),Tv:NextTv},
 ];
-/** Filmster: visar filmens trailer en gång i en ruta på tv:n. Börjar en bit in och slutar före eftertexten, där premiärdatumet brukar stå. */
-export function FilmClip({ids,big,bw=56,small,tiny,top,from=6,cls,onPlay,onGone}:{ids:string[],big?:boolean,bw?:number,small?:boolean,tiny?:boolean,top?:boolean,from?:number,cls?:string,onPlay?:()=>void,onGone?:()=>void}){const box=useRef<HTMLDivElement>(null);const[n,setN]=React.useState(0);const[on,setOn]=React.useState(false);const[muted,setM]=React.useState(false);const[gone,setGone]=React.useState(false);const id=ids[n];const bigR=useRef(big);bigR.current=big;
- useEffect(()=>{if(!id){setGone(true);return}let live=true,t:any,t0=Date.now(),started=0;setOn(false);const bad=()=>{if(!live)return;live=false;setN(x=>x+1)};Y.err=bad;
-  const place=()=>{if(!Y.box||!box.current)return;const r=box.current.getBoundingClientRect();document.documentElement.classList.add('vidon');Object.assign(Y.box.style,{zIndex:bigR.current?'8':'',display:'block',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});const f=Y.box.querySelector('iframe') as HTMLIFrameElement|null;if(f&&!Y.box.classList.contains('gatehit')){const H=r.height+190,W=Math.max(r.width,H*16/9);Object.assign(f.style,{width:W+'px',height:H+'px',left:(r.width-W)/2+'px',top:(r.height-H)/2+'px'})}};
-  yt().then(ytPlayer).then((p:any)=>{if(!live)return;place();let vol=0;const S=from;
-   Y.cb=(s:number)=>{if(!live)return;setOn(s===1);if(s===1&&!started){started=Date.now();onPlay?.()}if(s===1&&p.isMuted?.()){p.unMute();setTimeout(()=>{if(live&&p.isMuted?.())setM(true)},700)}if(s===0&&started&&(p.getCurrentTime?.()||0)>S+5){live=false;clearInterval(t);setGone(true)}};
-   p.unMute();p.setVolume(0);p.loadVideoById({videoId:id,startSeconds:S});
-   t=setInterval(()=>{if(!live)return;place();const want=hostState.talking?18:65;vol+=Math.max(-6,Math.min(6,want-vol));p.setVolume?.(Math.round(vol));const ps=p.getPlayerState?.(),ct=p.getCurrentTime?.()||0,d=p.getDuration?.()||0;
-    if(ps===1&&ct>=S-.5)Y.box?.classList.add('live');else if(ps!==3)Y.box?.classList.remove('live');
-    if(started&&ps===1&&d>40&&ct>d-22){live=false;clearInterval(t);p.pauseVideo();setGone(true);return}if(!started&&Date.now()-t0>4000&&ps!==1&&ps!==3)p.playVideo();if(isBg())t0=Date.now();if(!started&&Date.now()-t0>25000){clearInterval(t);bad()}},150)}).catch(()=>setGone(true));
-  return()=>{live=false;clearInterval(t);Y.cb=null;Y.err=null;try{Y.p?.pauseVideo();if(Y.box){Y.box.style.zIndex='';Y.box.style.display='none';document.documentElement.classList.remove('vidon');Y.box.classList.remove('tap','live')}}catch{}}},[id]);
- useEffect(()=>{if(gone){onGone?.();try{Y.cb=null;Y.p?.pauseVideo?.();if(Y.box){Y.box.style.zIndex='';Y.box.style.display='none';Y.box.classList.remove('tap','live')}document.documentElement.classList.remove('vidon')}catch{}return}snd.duck(true);return()=>snd.duck(false)},[gone]);
+/** Visar filmens trailer i en ruta på tv:n. Börjar en bit in och slutar före eftertexten, där premiärdatumet brukar stå. loop: börjar om i stället för att försvinna. */
+export function FilmClip({ids,big,bw=56,small,tiny,top,from=6,cls,loop,onPlay,onGone}:{ids:string[],big?:boolean,bw?:number,small?:boolean,tiny?:boolean,top?:boolean,from?:number,cls?:string,loop?:boolean,onPlay?:()=>void,onGone?:()=>void}){const box=useRef<HTMLDivElement>(null);const[n,setN]=React.useState(0);const[on,setOn]=React.useState(false);const[muted,setM]=React.useState(false);const[gone,setGone]=React.useState(false);const id=ids[n];const bigR=useRef(big);bigR.current=big;
+ useEffect(()=>{if(!id){setGone(true);return}let live=true,t:any,T=Date.now(),knuff=T,started=false,om=0,mät=rullmätare();setOn(false);const S=Math.max(1.2,from),från=S>=FÖRE?S-FÖRE:0;const bad=()=>{if(!live)return;live=false;clearInterval(t);setN(x=>x+1)};
+  const slut=()=>{if(!live)return;live=false;clearInterval(t);setGone(true)};
+  yt().then(ytPlayer).then((p:any)=>{if(!live)return;placera(box.current);if(cls)Y.box.classList.add(cls);let vol=0,syns=false;
+   const omstart=(ladda:boolean)=>{syns=false;setOn(false);Y.box?.classList.remove('live');mät=rullmätare();T=knuff=Date.now();vol=0;p.setVolume(0);if(ladda)p.loadVideoById({videoId:id,startSeconds:från});else{p.seekTo(från,true);p.playVideo()}};
+   Y.err=()=>{if(!live)return;if(started&&om++<2)omstart(true);else if(started)slut();else bad()};
+   Y.cb=(s:number)=>{if(!live)return;if(s===1){utanText();if(p.isMuted?.()){p.unMute();setTimeout(()=>{if(live&&p.isMuted?.())setM(true)},700)}}if(s===0&&started){if(loop)omstart(true);else slut()}};
+   p.unMute();p.setVolume(0);p.loadVideoById({videoId:id,startSeconds:från});
+   t=setInterval(()=>{if(!live)return;placera(box.current);Y.box.style.zIndex=bigR.current?'8':'';const ps=p.getPlayerState?.(),ct=p.getCurrentTime?.()||0,d=p.getDuration?.()||0,rull=mät(),n=Date.now();
+    const hörs=rull>0&&ct>=S-.8,want=!hörs?0:hostState.talking?18:65;vol+=Math.max(-12,Math.min(6,want-vol));p.setVolume?.(Math.round(vol));if(isBg()){T=n;return}
+    if(!started&&rull>0&&ct>=S-.2){started=true;onPlay?.()}
+    if(!syns&&rull>=KNAPP&&ct>=S-.2){syns=true;setOn(true);Y.box?.classList.add('live')}else if(syns&&!rull){syns=false;Y.box?.classList.remove('live');T=n}
+    const E=Math.min(SLUT,d>S+36?d-22:d>0?d-1.5:SLUT);if(started&&ps===1&&ct>=E){if(!loop){p.pauseVideo();return slut()}return omstart(false)}
+    if(ps!==1&&ps!==3&&n-knuff>3000){knuff=n;p.playVideo()}
+    if(!syns&&n-T>(started?9000:22000)){if(started&&om++<2)omstart(true);else if(started)slut();else bad()}},150)}).catch(()=>setGone(true));
+  return()=>{live=false;clearInterval(t);Y.cb=null;Y.err=null;packaIhop()}},[id]);
+ useEffect(()=>{if(gone){onGone?.();Y.cb=null;Y.err=null;packaIhop();return}snd.duck(true);return()=>snd.duck(false)},[gone]);
  useEffect(()=>{if(!muted)return;const f=()=>{try{Y.p.unMute();Y.p.setVolume(65);Y.p.playVideo();setM(false)}catch{}};window.addEventListener('pointerdown',f);window.addEventListener('keydown',f);return()=>{window.removeEventListener('pointerdown',f);window.removeEventListener('keydown',f)}},[muted]);
  if(gone)return null;
  return <div className={cls?'lvid '+cls:'lvid'+(big?' huge':(tiny?' tiny':small?' small':'')+(top?' top':''))} style={big&&!cls?{width:bw+'vw',height:bw*9/16+'vw'}:undefined}><div className="yt" ref={box}/>{!on&&<div className="vload">Trailern laddas…</div>}{muted&&<div className="big vsound">🔊 Tryck för ljud</div>}</div>}
