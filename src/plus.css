@@ -74,3 +74,5 @@ html.nogap .plog>*{margin:.5vh .5vw}
 .htw~.cdn{font-size:26vh;top:22vh}
 .blside .qt{font-size:min(3vw,5.2vh);margin:0 0 .4vh}.blside .lead{margin:.2vh 0 1vh;font-size:2.6vh}.blund.open .blside .tvo{padding-top:1vh;padding-bottom:1vh}
 .bignum.lång{font-size:min(7vw,12vh);white-space:nowrap}
+.stall s{top:2.6vh;right:64%}.blside .stall s,.zs .stall s,.nx .stall s{top:-.6vh;right:58%;font-size:2.1vh}.blside .stall u,.zs .stall u,.nx .stall u{top:2.8vh;font-size:1.7vh}
+.blside .stall.många em,.zs .stall.många em,.nx .stall.många em{font-size:1.55vh;top:-2.6vh}.blside .stall.många b,.zs .stall.många b,.nx .stall.många b{font-size:1.6vh}
