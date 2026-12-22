@@ -440,7 +440,7 @@ html.app .ytbox.live .ytcover{display:none}
 @supports not (aspect-ratio:1){.lvid{height:22.5vw}.lvid.small{height:15.2vw}.lvid.tiny{height:11.25vw}.lvid.huge{height:31.5vw}}
 
 /* Medan en video spelar slutar alla slingande animationer efter varvet de är på, så att svaga tv-apparater hinner rita videon. Inkommande text animeras klart som vanligt. */
-html.vidon *{animation-iteration-count:1!important}html.vidon .ytcover i{animation-iteration-count:infinite!important}
+html.vidon *{animation-iteration-count:1!important}html.vidon .ytcover i,html.vidon .spin{animation-iteration-count:infinite!important}
 
 /* Paus */
 .vipbar .pz{flex:0 0 auto;min-width:4.2em}

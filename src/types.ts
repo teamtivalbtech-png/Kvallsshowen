@@ -4,7 +4,7 @@ export interface Api{
   code():string;
   players():Player[]; online():Player[]; /** Spelledarens id */ host():string|undefined; /** Skickar ett eget meddelande till en telefon */ push(pid:string,m:any):void; refresh():void; award(pid:string,pts:number):void; raw(pid:string):number;
   after(ms:number,fn:()=>void):void; every(ms:number,fn:()=>void):void; clearTimers():void;
-  countdown(ms:number,fn:()=>void):void; deadline():number; stopCountdown():void;
+  countdown(ms:number,fn:()=>void):void; deadline():number; /** Fryser klockan medan något laddar. */håll:(på:boolean)=>void;stopCountdown():void;
   now():number; stat(p:string,k:string,n:number):void; keep(src:string,cap:string):void; custom():any[]; mission(p:string):string|undefined; say(t:string,s?:string):void; quip(ok:boolean):void; sfx(n:string):void; music(n:string|null):void; end():void;
   mode():'solo'|'team'; teams():{id:number;name:string;color:string;members:Player[]}[]; 
   /** Antal rundor efter vald längd: kort, normal eller lång. */ n(bas:number,steg?:number,min?:number):number; /** Höjdpunkt som visas efter spelet */ hl(e:string,t:string,pid:string,v:string):void;

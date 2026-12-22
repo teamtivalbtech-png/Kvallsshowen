@@ -17,6 +17,11 @@ c=open('src/content/maffia.ts').read()
 for m in re.finditer(r"^\{i:'.*?d:\[(.*)\]\},$",c,re.M):lines.append(' '.join(re.findall(r"'([^']*)'",m.group(1))))
 lines+=re.findall(r"t:'((?:Dags|Diskussion)[^']*)'",c)
 lines+=re.findall(r"'([^']+)'",'\n'.join(l for l in open('src/content/rop.ts').read().split('\n') if not l.startswith('//')))
+# Ledtrådarna i På spåret (resor.ts byggs ihop av flera filer, så esbuild får läsa dem).
+import subprocess
+subprocess.run('npx esbuild src/content/resor.ts --bundle --format=esm --outfile=/tmp/resor.mjs --log-level=error',shell=True,check=True,stdin=subprocess.DEVNULL)
+resor=json.loads(subprocess.run(['node','-e',"import('/tmp/resor.mjs').then(m=>console.log(JSON.stringify(m.RESOR.flatMap(r=>r.l))))"],capture_output=True,text=True,check=True).stdout)
+lines+=resor
 seen=[]
 for l in lines:
     if l not in seen and h(l) not in v:seen.append(l)
