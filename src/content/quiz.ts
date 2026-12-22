@@ -1,3 +1,4 @@
+import {HARD3 as SVAR3} from './extra3';
 // fråga|rätt|fel|fel|fel  – rader per kategori. Allt utgår från vad en svensk vuxen rimligen känner till.
 const R:Record<string,string>={
 'Sverige':`Vilket år blev Sverige medlem i EU?|1995|1991|1999|2003
@@ -120,4 +121,6 @@ Vad heter Norges huvudstad på 1800-talet innan namnet Oslo?|Kristiania|Bergen|T
 Vilket år landade Apollo 11 på månen?|1969|1967|1971|1965
 Vem målade Stjärnenatten?|Vincent van Gogh|Claude Monet|Edvard Munch|Paul Gauguin
 Vilket är det minsta landet i världen?|Vatikanstaten|Monaco|San Marino|Nauru\n`+HARD3).split('\n').map(l=>{const[q,a,...w]=l.split('|');return{q,a,w}});
-
+{const har=new Set((QUIZ as any[]).map(x=>x.q));for(const x of SVAR3)if(!har.has(x.q)&&!(HARD as any[]).some(h=>h.q===x.q))(HARD as any[]).push(x)}
+// Samma fråga ska inte finnas två gånger, även om den ligger i två kategorier.
+{const sedd=new Set<string>();const l=(QUIZ as any[]).filter(x=>!sedd.has(x.q)&&sedd.add(x.q));QUIZ.splice(0,QUIZ.length,...l as any)}

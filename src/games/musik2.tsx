@@ -7,21 +7,23 @@ const bil=(b:number)=>b.toFixed(2).replace('.',',')+' miljarder';
 
 // — Vem valde låten? —
 const THEMES=['Låten som är du','Din förfestlåt','Låten du skäms lite över att du älskar','Din bästa karaokelåt','Låten du vill ha på din begravning','Låten som får dig att dansa direkt','Låten du skulle spela på ditt bröllop','Din låt i bilen på sommaren'];
-class Who{s:any=null;k=0;constructor(public api:any){}
+class Who{s:any=null;k=0;varv=0;tema:string[]=[];rätt:any={};constructor(public api:any){}
  get ans(){const s=this.s;return s?.step==='pick'?s.picks:s?.votes||{}}
- start(){this.api.music('');this.s={step:'pick',theme:THEMES[Math.random()*THEMES.length|0],picks:{},order:[],i:-1,votes:{},hit:[]};this.api.countdown(90000,()=>this.play());this.bots();this.api.refresh()}
+ start(){this.api.music('');this.tema=fy(THEMES);this.nytt()}
+ slut(){this.varv++;if(this.varv<this.api.n(1))return this.nytt();stopSong(3000);const b=Object.entries(this.rätt).sort((x:any,y:any)=>y[1]-x[1])[0] as any;if(b)this.api.hl('🕵️','Känner er bäst',b[0],`${b[1]} rätt`);this.api.end()}
+ nytt(){stopSong();this.s={step:'pick',theme:this.tema[this.varv%this.tema.length],picks:{},order:[],i:-1,votes:{},hit:[]};this.api.countdown(90000,()=>this.play());this.bots();this.api.refresh()}
  humans(){return this.api.online()}
  play(){const s=this.s;if(s.step!=='pick')return;this.api.stopCountdown();s.order=fy(Object.keys(s.picks));if(s.order.length<2){stopSong();return this.api.end()}this.next()}
- next(){const s=this.s;s.i++;if(s.i>=s.order.length){stopSong(3000);return this.api.end()}s.votes={};s.hit=[];s.step='play';s.t0=Date.now();const song=s.picks[s.order[s.i]];playSong(song).then((ok:boolean)=>{if(this.s.picks[this.s.order[this.s.i]]===song){song.audio=ok;this.api.refresh()}});this.api.countdown(30000,()=>this.show());this.bots();this.api.refresh()}
+ next(){const s=this.s;s.i++;if(s.i>=s.order.length)return this.slut();s.votes={};s.hit=[];s.step='play';s.t0=Date.now();const song=s.picks[s.order[s.i]];playSong(song).then((ok:boolean)=>{if(this.s.picks[this.s.order[this.s.i]]===song){song.audio=ok;this.api.refresh()}});this.api.countdown(30000,()=>this.show());this.bots();this.api.refresh()}
  voters(){const s=this.s,p=s.order[s.i];return this.api.online().filter((x:any)=>x.id!==p)}
- show(){const s=this.s;if(s.step!=='play')return;this.api.stopCountdown();s.step='show';const p=s.order[s.i];s.hit=Object.keys(s.votes).filter(v=>s.votes[v]===p);for(const v of s.hit)this.api.award(v,100);this.api.award(p,50*s.hit.length);this.api.sfx('reveal');this.api.after(7500,()=>this.next());this.api.refresh()}
+ show(){const s=this.s;if(s.step!=='play')return;this.api.stopCountdown();s.step='show';const p=s.order[s.i];s.hit=Object.keys(s.votes).filter(v=>s.votes[v]===p);for(const v of s.hit){this.api.award(v,100);this.rätt[v]=(this.rätt[v]||0)+1}this.api.award(p,50*s.hit.length);this.api.sfx('reveal');this.api.after(7500,()=>this.next());this.api.refresh()}
  check(){const s=this.s;if(s.step==='pick'&&this.api.online().every((p:any)=>s.picks[p.id]))this.soon(()=>this.play());if(s.step==='play'&&this.voters().every((p:any)=>s.votes[p.id]))this.soon(()=>this.show(),Math.max(1500,10000-(Date.now()-s.t0)))}
  soon(f:()=>void,ms=1500){const k=++this.k;this.api.after(ms,()=>{if(k===this.k)f()})}
  onInput(id:string,d:any){const s=this.s;if(s.step==='pick'){const q=pickOf(d);if(!q||s.picks[id])return;if(Object.values(s.picks).some((x:any)=>x.t===q.t&&x.a===q.a))return;s.picks[id]=q;this.api.sfx('tick');this.api.refresh();return this.check()}
   if(s.step==='play'){const p=s.order[s.i];if(id===p||s.votes[id]||typeof d?.a!=='string'||d.a===id||!s.order.includes(d.a))return;s.votes[id]=d.a;this.api.sfx('tick');this.api.refresh();return this.check()}}
  onLeave(){this.check()}
  bots(){const s=this.s;for(const p of this.api.online().filter((x:any)=>x.bot)){if(s.step==='pick')this.api.after(1500+Math.random()*5000,()=>{let q=anySong(),n=0;while(Object.values(this.s.picks).some((x:any)=>x.t===q.t)&&n++<9)q=anySong();this.onInput(p.id,{song:q})});if(s.step==='play'&&p.id!==s.order[s.i]){const i=s.i;this.api.after(4000+Math.random()*6000,()=>{if(this.s.i!==i)return;const o=this.s.order.filter((x:string)=>x!==p.id);this.onInput(p.id,{a:o[Math.random()*o.length|0]})})}}}
- phone(id:string){const s=this.s;if(s.step==='pick'){const q=s.picks[id];return q?{k:'wait',key:'pd',msg:'Låten är vald',sub:`${q.t} · ${q.a}. Håll det hemligt!`,big:'🤫'}:{k:'songpick',key:'pick',prompt:s.theme,note:'Välj i hemlighet. De andra ska gissa att det var du.',taken:Object.values(s.picks).map((x:any)=>x.t+'|'+x.a)}}
+ phone(id:string){const s=this.s;if(s.step==='pick'){const q=s.picks[id];return q?{k:'wait',key:'pd',msg:'Låten är vald',sub:`${q.t} · ${q.a}. Håll det hemligt!`,big:'🤫'}:{k:'songpick',key:'pick'+this.varv,prompt:s.theme,note:'Välj i hemlighet. De andra ska gissa att det var du.',taken:Object.values(s.picks).map((x:any)=>x.t+'|'+x.a)}}
   const p=s.order[s.i],q=s.picks[p];if(s.step==='play'){if(id===p)return{k:'wait',key:'mine'+s.i,msg:'Det här är din låt!',sub:'Håll pokerfejs. Du kan inte rösta nu.',big:'😶'};if(s.votes[id])return{k:'wait',key:'v'+s.i,msg:'Röst lagd',sub:'Vänta på de andra',big:'🗳️'};return{k:'choice',key:'c'+s.i,prompt:`Vem valde ${q.t}?`,opts:s.order.filter((x:string)=>x!==id).map((x:string)=>({id:x,label:this.api.players().find((y:any)=>y.id===x)?.name||'?'})),grid:1}}
   const pl=this.api.players().find((y:any)=>y.id===p);if(id===p)return{k:'wait',key:'s'+s.i,msg:s.hit.length?`${s.hit.length} gissade rätt`:'Ingen gissade på dig',sub:`+${50*s.hit.length} poäng`,big:'🎧'};const ok=s.votes[id]===p;return{k:'wait',key:'s'+s.i,msg:ok?'+100 Rätt!':`Fel, det var ${pl?.name}`,big:ok?'✅':'❌'}}
 }
@@ -56,7 +58,7 @@ const DjTv=({g,show}:any)=>{const s=g.s;if(!s||!s.duel.length)return null;const 
 
 // — Topp eller flopp —
 class Topp extends RB{qms=36000;revealMs=7500;mood='';play=0;
- setup(){const ix=this.api.used('stream',30,STREAMS.length);const L=ix.map((i:number)=>STREAMS[i]),out:any[]=[],used=new Set<number>();for(let i=0;i<L.length&&out.length<8;i++){if(used.has(i))continue;for(let j=i+1;j<L.length;j++){if(used.has(j)||Math.abs(L[i].b-L[j].b)<.25)continue;used.add(i);used.add(j);out.push(Math.random()<.5?[L[i],L[j]]:[L[j],L[i]]);break}}this.items=out}
+ setup(){const ix=this.api.used('stream',50,STREAMS.length);const L=ix.map((i:number)=>STREAMS[i]),out:any[]=[],used=new Set<number>();for(let i=0;i<L.length&&out.length<this.api.n(8);i++){if(used.has(i))continue;for(let j=i+1;j<L.length;j++){if(used.has(j)||Math.abs(L[i].b-L[j].b)<.25)continue;used.add(i);used.add(j);out.push(Math.random()<.5?[L[i],L[j]]:[L[j],L[i]]);break}}this.items=out}
  begin(){const i=this.idx,[A,B]=this.cur;this.play=0;A.audio=B.audio=undefined;playSong(A).then((ok:boolean)=>{A.audio=ok;this.api.refresh()});this.api.after(13000,()=>{if(this.idx!==i||this.phase!=='q')return;this.play=1;playSong(B).then((ok:boolean)=>{B.audio=ok;this.api.refresh()});this.api.refresh()})}
  right(){const[A,B]=this.cur;return A.b>B.b?0:1}
  ask(p:string){const[A,B]=this.cur;return{k:'choice',prompt:'Vilken har flest strömmar på Spotify?',opts:[{id:0,label:`${A.t} · ${A.a}`},{id:1,label:`${B.t} · ${B.a}`}],sel:this.sel(p),grid:1}}

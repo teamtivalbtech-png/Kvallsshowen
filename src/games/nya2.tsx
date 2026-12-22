@@ -44,7 +44,7 @@ const BIO=(FILMS as any[]).filter(f=>f.v?.length);
 class Blund extends RB{
   qms=60000;revealMs=9500;mood='';live=false;tip=false;o:string[]=[];
   start(){this.setup();this.api.music('');this.nextRound()}
-  setup(){this.items=take(this.api,'blund',BIO,7)}
+  setup(){this.items=take(this.api,'blund',BIO,this.api.n(7))}
   begin(){const f=this.cur,i=this.idx;this.live=false;this.tip=false;const near=shuffle(BIO.filter(x=>x.t!==f.t&&Math.abs(x.y-f.y)<13));this.o=shuffle([f.t,...[...near,...shuffle(BIO)].map((x:any)=>x.t).filter((t:string,k:number,a:string[])=>t!==f.t&&a.indexOf(t)===k).slice(0,5)]);this.api.after(27000,()=>{if(this.idx===i&&this.phase==='q'&&!this.live)this.go(true)})}
   /** Klockan börjar först när ljudet hörs på tv:n. */
   go(mute=false){if(this.live||this.phase!=='q')return;this.live=true;this.t0=this.api.now();const i=this.idx;if(mute)this.tip=true;this.api.countdown(30000,()=>this.close());this.api.after(16000,()=>{if(this.idx===i&&this.phase==='q'&&!this.tip){this.tip=true;this.api.sfx('pop');this.api.refresh()}});this.api.refresh()}
@@ -103,7 +103,7 @@ function PusselTv({g,show}:any){const c=g.cur,im=useSquare(c?.src||'');
 // — Rita perfekt —
 class Rita extends RB{
   mood='lobby';revealMs=9000;draft:any={};rows:any[]=[];
-  setup(){const L=(a:Form[],k:string,n:number)=>take(this.api,k,a,n);const f=FORMER;this.items=[f[0],...L(f.slice(1,3),'rita1',1),...L(f.slice(3,8),'rita2',2),...L(f.slice(8),'rita3',2)]}
+  setup(){const L=(a:Form[],k:string,n:number)=>take(this.api,k,a,n);const f=FORMER;this.items=[f[0],...L(f.slice(1,3),'rita1',1),...L(f.slice(3,8),'rita2',this.api.n(2)),...L(f.slice(8),'rita3',this.api.n(2,1,1))]}
   begin(){this.draft={};this.rows=[];this.qms=this.cur.secs*1000}
   pts(a:any){return Array.isArray(a)&&a.length>=8&&a.length<=240&&a.every((q:any)=>Array.isArray(q)&&q.length===2&&Number.isFinite(q[0])&&Number.isFinite(q[1])&&Math.abs(q[0])<3&&Math.abs(q[1])<3)}
   ok(a:any){return this.pts(a)}

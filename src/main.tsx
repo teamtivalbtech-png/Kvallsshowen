@@ -1,4 +1,4 @@
-import React,{lazy,Suspense} from 'react';import {createRoot} from 'react-dom/client';import '@fontsource/bowlby-one';import '@fontsource/dm-sans/400.css';import '@fontsource/dm-sans/600.css';import '@fontsource/dm-sans/800.css';import '@fontsource/dm-mono/500.css';import './styles.css';import './nya.css';import './shower.css';import {startLite} from './lite';import {Guard} from './ui/guard';
+import React,{lazy,Suspense} from 'react';import {createRoot} from 'react-dom/client';import '@fontsource/bowlby-one';import '@fontsource/dm-sans/400.css';import '@fontsource/dm-sans/600.css';import '@fontsource/dm-sans/800.css';import '@fontsource/dm-mono/500.css';import './styles.css';import './nya.css';import './shower.css';import './plus.css';import {startLite} from './lite';import {Guard} from './ui/guard';
 const Tv=lazy(()=>import('./Tv').then(m=>({default:m.Tv})));const Phone=lazy(()=>import('./Phone').then(m=>({default:m.Phone})));const Home=lazy(()=>import('./Home').then(m=>({default:m.Home})));
 const q=new URLSearchParams(location.search);const code=(q.get('r')||q.get('rum')||'').toUpperCase();const isTv=location.pathname.startsWith('/tv');
 if(isTv)startLite();

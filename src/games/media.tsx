@@ -4,7 +4,7 @@ export const fourTitles=(s:any,n=4)=>{const same=shuffle(SONGS.filter(x=>x.t!==s
 export const fourArtists=(s:any,n=4)=>{const near2=shuffle(SONGS.filter(x=>x.a!==s.a&&near(s,x))).map(x=>x.a);return shuffle([s.a,...[...new Set([...near2,...shuffle(SONGS).map(x=>x.a)])].filter(a=>a!==s.a).slice(0,n-1)])};
 export const Vis=({ok}:any)=><div className={'eq '+(ok===false?'mute':'')}>{Array.from({length:18},(_, i)=><i key={i} style={{animationDelay:-i*.17+'s'}}/>)}{ok===false&&<p>Ljudet nådde inte fram. Svara ändå eller hoppa vidare.</p>}</div>;
 class Song extends RB{qms=22000;revealMs=6000;mood='';audio:any=null;part=0;p2=[]as any[];
- setup(){this.items=this.api.used('song',8,SONGS.length).map((i:number)=>({...SONGS[i],ts:null}));}
+ setup(){this.items=this.api.used('song',this.api.n(8),SONGS.length).map((i:number)=>({...SONGS[i],ts:null}));}
  begin(){const s=this.cur;s.ts=fourTitles(s,6);s.as=fourArtists(s,6);this.part=0;this.audio=null;playSong(s).then(ok=>{this.audio=ok;this.api.refresh()})}
  start(){this.setup();this.nextRound()}
  ask(p:string){const s=this.cur,a=this.ans[p];if(!a?.t2&&a?.title==null)return{k:'choice',key:'t'+this.idx,prompt:'Vilken låt?',grid:1,opts:s.ts.map((o:string)=>({id:o,label:o}))};return{k:'choice',key:'a'+this.idx,prompt:'Vilken artist?',grid:1,opts:s.as.map((o:string)=>({id:o,label:o})),sel:a.artist}}
@@ -17,7 +17,7 @@ class Song extends RB{qms=22000;revealMs=6000;mood='';audio:any=null;part=0;p2=[
 function stopSongLater(g:any){stopSong()}
 export const Reveal=({s})=> <div className="songrev"><b>{s.t}</b><span>{s.a} · {s.y}</span></div>;
 const SongTv=({g,show}:any)=>{const s=g.cur;return <Stage kicker={`Låtkampen ${g.idx+1}/${g.items.length}`} title={g.phase==='q'?'Vilken låt är det?':''}>{g.phase==='q'?<Vis ok={g.audio}/>:<Reveal s={s}/>}<Answered g={g} show={show}/></Stage>};
-class Year extends RB{qms=22000;revealMs=6500;mood='';setup(){this.items=this.api.used('song',8,SONGS.length).map((i:number)=>SONGS[i])}
+class Year extends RB{qms=22000;revealMs=6500;mood='';setup(){this.items=this.api.used('song',this.api.n(8),SONGS.length).map((i:number)=>SONGS[i])}
  audio:any=null;begin(){this.audio=null;playSong(this.cur).then(ok=>{this.audio=ok;this.api.refresh()})}start(){this.setup();this.nextRound()}
  ask(p:string){return{k:'slider',prompt:`${this.cur.t} · ${this.cur.a}`,min:1960,max:2026,step:1,unit:'',val:1995,sel:this.sel(p)}}
  score(){this.api.players().forEach(p=>{const a=this.ans[p.id];if(!a)return;const d=Math.abs(a.v-this.cur.y);const s=d===0?1000:d<=1?700:d<=3?450:d<=6?200:0;this.api.award(p.id,s);a.s=s;a.d=d})}
@@ -25,22 +25,22 @@ class Year extends RB{qms=22000;revealMs=6500;mood='';setup(){this.items=this.ap
  nextRound(){stopSong();super.nextRound()}}
 const YearTv=({g,show}:any)=><Stage kicker={`Årtalet ${g.idx+1}/${g.items.length}`} title={g.phase==='q'?'Vilket år kom låten?':g.cur.y}>{g.phase==='q'?<><Vis ok={g.audio}/><h2 className="sub">{g.cur.t}</h2><p className="lead">{g.cur.a}</p></>:<Reveal s={g.cur}/>}<Answered g={g} show={show}/></Stage>;
 class Intro extends RB{qms=30000;revealMs=5500;mood='';locked:Record<string,1>={};by:string|null=null;opts:string[]=[];buzz:any[]=[];audio:any=null;
- setup(){this.items=this.api.used('song',8,SONGS.length).map((i:number)=>SONGS[i])}start(){this.setup();this.nextRound()}
+ setup(){this.items=this.api.used('song',this.api.n(8),SONGS.length).map((i:number)=>SONGS[i])}start(){this.setup();this.nextRound()}
  begin(){this.locked={};this.by=null;this.buzz=[];this.opts=fourTitles(this.cur,6);this.audio=null;playSong(this.cur).then(o=>{this.audio=o;this.api.refresh()})}
  onInput(p:string,d:any){if(this.phase!=='q')return;if(d.a==='buzz'){if(this.by||this.locked[p])return;this.buzz.push({p,t:d.t||Date.now()});if(this.buzz.length===1)this.api.after(180,()=>this.grant())}else if(p===this.by){if(d.a===this.cur.t){this.api.award(p,1000);this.api.sfx('correct');this.close()}else{this.api.award(p,-300);this.api.sfx('wrong');this.locked[p]=1;this.by=null;this.buzz=[];resumeSong();if(this.api.online().every(x=>this.locked[x.id]))this.close()}}this.api.refresh()}
  grant(){if(this.phase!=='q'||this.by||!this.buzz.length)return;this.by=this.buzz.sort((a,b)=>a.t-b.t)[0].p;stopSong();this.api.sfx('buzz')}
  score(){}ask(p:string){if(this.by===p)return{k:'choice',key:'c'+this.idx,prompt:'Du summade! Vilken låt?',grid:1,opts:this.opts.map(o=>({id:o,label:o}))};return{k:'buzzer',key:'z'+this.idx,off:!!this.by||!!this.locked[p],label:this.locked[p]?'Låst':this.by?'Väntar':'SUMMER'}}
  result(){return{k:'wait',msg:this.cur.t,sub:this.cur.a,big:'🔔',key:'r'+this.idx}}nextRound(){stopSong();super.nextRound()}}
-const IntroTv=({g,show}:any)=>{const b=g.by&&nameOf(show,g.by);return <Stage kicker={`Introduellen ${g.idx+1}/${g.items.length}`} title={g.phase==='reveal'?'':b?`${b.avatar} ${b.name} summade!`:'Tryck först när du känner igen låten'}>{g.phase==='q'&&(b?<p className="lead">Svarar på telefonen…</p>:<Vis ok={g.audio}/>)}{g.phase==='reveal'&&<Reveal s={g.cur}/>}</Stage>};
+const IntroTv=({g,show}:any)=>{const b=g.by&&nameOf(show,g.by);return <Stage kicker={`Introduellen ${g.idx+1}/${g.items.length}`} title={g.phase==='reveal'?'':b?`${b.avatar} ${b.name} summade!`:'Tryck först när du känner igen låten'}>{g.phase==='q'&&(b?<p className="lead">Svarar på telefonen…</p>:<Vis ok={g.audio}/>)}{g.phase==='reveal'&&<><Reveal s={g.cur}/><Answered g={g} show={show}/></>}</Stage>};
 class MK extends RB{qms=18000;revealMs=5000;mood='';part=0;audio:any=null;
- setup(){this.items=this.api.used('song',6,SONGS.length).flatMap((i:number)=>[0,1,2].map(k=>({...SONGS[i],k})))}start(){this.setup();this.nextRound()}
+ setup(){this.items=this.api.used('song',this.api.n(6),SONGS.length).flatMap((i:number)=>[0,1,2].map(k=>({...SONGS[i],k})))}start(){this.setup();this.nextRound()}
  begin(){const s=this.cur;this.audio=this.audio;s.o=s.k===0?fourArtists(s):s.k===1?fourTitles(s):shuffle([s.y,s.y-4+(Math.random()*3|0),s.y+3,s.y-9]).map(String);if(s.k===0){this.audio=null;playSong(s).then(o=>{this.audio=o;this.api.refresh()})}}
  get right(){const s=this.cur;return s.k===0?s.a:s.k===1?s.t:String(s.y)}
  ask(p:string){return{k:'choice',prompt:['Artist?','Låt?','År?'][this.cur.k],opts:this.cur.o.map((o:string)=>({id:o,label:o})),sel:this.sel(p)}}
  score(){this.api.players().forEach(p=>{const a=this.ans[p.id];if(a?.v===this.right)this.api.award(p.id,pts(a.t,this.qms,600))});if(this.cur.k===2)stopSong()}
  result(p:string){const ok=this.ans[p]?.v===this.right;return{k:'wait',msg:ok?'Rätt!':this.ans[p]?'Fel':'Inget svar',big:ok?'✅':'❌',sub:this.right,key:'r'+this.idx}}}
-const MKTv=({g,show}:any)=>{const s=g.cur;return <Stage kicker={`Musikkampen · låt ${Math.floor(g.idx/3)+1}/6`} title={['Vem är artisten?','Vad heter låten?','Vilket år?'][s.k]}>{g.phase==='q'&&<Vis ok={g.audio}/>}<Opts g={g} list={s.o} right={g.phase==='reveal'?g.right:null}/><Answered g={g} show={show}/></Stage>};
-class Zoom extends RB{qms=24000;revealMs=5000;setup(){const c=credits as any[];this.items=this.api.used('img',8,c.length).map((i:number)=>c[i]);}
+const MKTv=({g,show}:any)=>{const s=g.cur;return <Stage kicker={`Musikkampen · låt ${Math.floor(g.idx/3)+1}/${g.items.length/3}`} title={['Vem är artisten?','Vad heter låten?','Vilket år?'][s.k]}>{g.phase==='q'&&<Vis ok={g.audio}/>}<Opts g={g} list={s.o} right={g.phase==='reveal'?g.right:null}/><Answered g={g} show={show}/></Stage>};
+class Zoom extends RB{qms=24000;revealMs=5000;setup(){const c=credits as any[];this.items=this.api.used('img',this.api.n(8),c.length).map((i:number)=>c[i]);}
  o:string[]=[];begin(){const c=credits as any[];this.o=shuffle([this.cur.name,...shuffle(c.filter(x=>x.name!==this.cur.name)).slice(0,3).map(x=>x.name)])}
  ask(p:string){return{k:'choice',prompt:'Vad är det?',opts:this.o.map(o=>({id:o,label:o})),sel:this.sel(p)}}
  score(){this.api.players().forEach(p=>{const a=this.ans[p.id];if(a?.v===this.cur.name)this.api.award(p.id,pts(a.t,this.qms))})}
@@ -66,7 +66,7 @@ const CLIPS=[
 ];
 let ytLoad:Promise<void>|null=null;const yt=()=>ytLoad||=new Promise(ok=>{(window as any).onYouTubeIframeAPIReady=()=>ok();const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{};document.head.appendChild(s)});
 export class Next extends RB{qms=120000;get pr(){return 'Vad händer sen?'}kick='Vad händer sen?';revealMs=9000;o:string[]=[];ready=false;fallback=false;
- setup(){this.items=this.api.used('clip',4,CLIPS.length).map((i:number)=>CLIPS[i])}
+ setup(){this.items=this.api.used('clip',this.api.n(4),CLIPS.length).map((i:number)=>CLIPS[i])}
  begin(){const c=this.cur;if(c.id&&!c.adj){c.adj=1;let o=0;try{o=Math.max(-9,Math.min(9,+(localStorage.getItem('ks-clip-'+c.id)||0)||0))}catch{};c.stop=Math.max(2,c.stop+o);c.start=Math.max(0,c.stop-10)}this.ready=false;this.fallback=false;this.revealMs=(c.after+1)*1000;this.o=shuffle([c.a,...c.w]);const i=this.idx;this.api.after(Math.max(9000,(c.stop-c.start)*1000+7000),()=>{if(this.idx===i&&!this.ready){this.fallback=true;this.open()}})}
  open(){if(this.ready)return;this.ready=true;this.t0=this.api.now();this.api.countdown(12000,()=>this.close());this.api.refresh()}
  onInput(p:string,d:any){if(this.phase==='reveal'&&(d.a==='tidigare'||d.a==='senare')&&this.cur.id){if(p!==this.api.host()||this.cur.tuned)return;this.cur.tuned=1;const k='ks-clip-'+this.cur.id;try{const o=Math.max(-9,Math.min(9,(+(localStorage.getItem(k)||0)||0)+(d.a==='tidigare'?-3:3)));localStorage.setItem(k,String(o))}catch{};this.api.sfx('tick');this.api.refresh();return}if(this.ready)super.onInput(p,d)}
@@ -78,7 +78,7 @@ class Reel extends Next{spare:any[]=[];kick='Klippkampen';get pr(){return this.c
  item(r:any){const s=r.s??22;return{id:r.id,start:s,stop:s+10,after:3,t:'Vilken film eller serie?',a:r.a,w:shuffle(r.w).slice(0,5)}}
  // Går ett klipp inte att spela tas ett reservklipp i stället.
  badClip(){const r=this.spare.shift();if(!r)return false;this.items[this.idx]=this.item(r);this.items[this.idx+1]={text:1,t:r.fq,a:r.fa,w:r.fw};this.begin();this.api.refresh();return true}
- setup(){const seen=new Set();const all=this.api.used('reel',7,REELS.length).map((i:number)=>REELS[i]).filter((r:any)=>!seen.has(r.a)&&seen.add(r.a));const rs=all.slice(0,3);this.spare=all.slice(3);const es=this.api.used('emoji',4,EMOJI.length).map((i:number)=>EMOJI[i]);const it:any[]=[];rs.forEach((r:any,i:number)=>{it.push(this.item(r));it.push({text:1,t:r.fq,a:r.fa,w:r.fw});if(es[i])it.push({emoji:es[i].emoji,t:'Gissa från emojis',a:es[i].a,w:es[i].w})});this.items=it}
+ setup(){const seen=new Set();const m=this.api.n(3);const all=this.api.used('reel',m+4,REELS.length).map((i:number)=>REELS[i]).filter((r:any)=>!seen.has(r.a)&&seen.add(r.a));const rs=all.slice(0,m);this.spare=all.slice(m);const es=this.api.used('emoji',m+1,EMOJI.length).map((i:number)=>EMOJI[i]);const it:any[]=[];rs.forEach((r:any,i:number)=>{it.push(this.item(r));it.push({text:1,t:r.fq,a:r.fa,w:r.fw});if(es[i])it.push({emoji:es[i].emoji,t:'Gissa från emojis',a:es[i].a,w:es[i].w})});this.items=it}
  begin(){const c=this.cur;if(c.id)return super.begin();this.fallback=false;this.ready=false;this.revealMs=4500;this.o=shuffle([c.a,...c.w]);this.open()}}
 function ytPlayer(){return new Promise<any>(ok=>{if(Y.p)return ok(Y.p);Y.box=document.createElement('div');Y.box.className='ytbox';const d=document.createElement('div');Y.box.appendChild(d);const cv=document.createElement('div');cv.className='ytcover';cv.innerHTML='<i></i>';Y.box.appendChild(cv);(document.querySelector('.tv')||document.body).appendChild(Y.box);const P=new ((window as any).YT.Player)(d,{width:'100%',height:'100%',host:'https://www.youtube-nocookie.com',playerVars:{autoplay:0,controls:0,rel:0,modestbranding:1,playsinline:1,iv_load_policy:3,disablekb:1,fs:0,origin:location.origin},events:{onReady:(e:any)=>{Y.p=e.target;ok(Y.p)},onStateChange:(e:any)=>{if(e.data===1&&isBg()){try{e.target.pauseVideo()}catch{}bgY=true}Y.cb?.(e.data)},onError:()=>Y.err?.()}});try{P.getIframe?.().setAttribute('allow','autoplay; encrypted-media; picture-in-picture')}catch{}})}
 const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
@@ -123,7 +123,7 @@ const km=(a:number,b:number,c:number,d:number)=>{const r=Math.PI/180,x=Math.sin(
 const mx=(lng:number)=>(lng+180)/360*100,my=(lat:number)=>(85-lat)/145*100;
 const LM:any={'Neuschwanstein':[47.557,10.75],'Empire State Building':[40.748,-73.986],'Niagarafallen':[43.08,-79.07],'Tower Bridge':[51.505,-0.075],'Basilkatedralen':[55.753,37.623],'Petra':[30.32,35.45],'Angkor Wat':[13.41,103.87],'Chichén Itzá':[20.68,-88.57],'Eiffeltornet':[48.858,2.294],'Colosseum':[41.89,12.49],'Taj Mahal':[27.175,78.042],'Big Ben':[51.5,-0.12],'Öresundsbron':[55.57,12.85],'Globen':[59.29,18.08],'Sagrada Família':[41.4,2.17],'Pyramiderna i Giza':[29.98,31.13],'Kinesiska muren':[40.43,116.57],'Operahuset i Sydney':[-33.86,151.21],'Machu Picchu':[-13.16,-72.55],'Stonehenge':[51.18,-1.83],'Akropolis':[37.97,23.73],'Burj Khalifa':[25.2,55.27],'Frihetsgudinnan':[40.69,-74.04],'Golden Gate-bron':[37.82,-122.48],'Brandenburger Tor':[52.52,13.38]};
 const PLACES=[...(geo as any[]).map(x=>({...x,src:'/geo/'+x.file})),...(credits as any[]).filter(c=>LM[c.name]).map(c=>({...c,src:'/img/'+c.file,lat:LM[c.name][0],lng:LM[c.name][1]}))];
-class Geo extends RB{qms=30000;revealMs=9000;rows:any[]=[];ok(a:any){return Array.isArray(a)&&isFinite(a[0])&&isFinite(a[1])&&a[0]!==null&&a[1]!==null}setup(){this.items=this.api.used('geo',6,PLACES.length).map((i:number)=>PLACES[i])}
+class Geo extends RB{qms=30000;revealMs=9000;rows:any[]=[];ok(a:any){return Array.isArray(a)&&isFinite(a[0])&&isFinite(a[1])&&a[0]!==null&&a[1]!==null}setup(){this.items=this.api.used('geo',this.api.n(6),PLACES.length).map((i:number)=>PLACES[i])}
  ask(p:string){const bot=this.api.players().find((x:any)=>x.id===p)?.bot;return{k:'geo',prompt:'Var är bilden tagen?',sel:bot?this.sel(p):null}}
  // Ingen låsning: nålen kan flyttas tills tiden tar slut.
  onInput(p:string,d:any){if(this.phase!=='q'||!Array.isArray(d?.a)||!this.ok(d.a))return;const first=!(p in this.ans);this.ans[p]={v:d.a,t:this.api.now()-this.t0};if(first){this.api.stat(p,'ans',1);this.api.sfx('tick')}this.api.refresh()}

@@ -1,3 +1,4 @@
+import {RATHER3,FEUD3,LINES3,FEJK3} from './extra3';
 // Innehåll till Hellre än, Topplistan, Falska nyheten, Rösten bakom, En mening och Hur slutar det?
 const lines=(s:string)=>s.trim().split('\n').map(x=>x.trim()).filter(Boolean);
 export const RATHER=lines(`
@@ -278,3 +279,4 @@ Get Out|Chris flyr och vännen hämtar honom|Chris blir hypnotiserad för alltid
 Gone Girl|Amy kommer hem och Nick stannar med henne|Nick döms till döden|Amy blir mördad|Nick flyr
 Forrest Gump|Forrest sätter sin son på skolbussen|Forrest blir president|Forrest springer för evigt|Jenny blir frisk
 `).map(l=>{const[t,a,...w]=l.split('|');return{t,a,w}});
+(RATHER as any[]).push(...RATHER3);(FEUD as any[]).push(...FEUD3);LINEBANK.push(...LINES3);FAKE_NEWS.push(...FEJK3);

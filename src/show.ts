@@ -9,12 +9,12 @@ declare const __BUILD__:string;
  *  Då får en annan tv eller en rensad webbläsare inte samma klipp som nyss spelades, trots att minnet bara finns lokalt. */
 function walk(k:string,n:number){let h=5381;for(let i=0;i<k.length;i++)h=(h*33^k.charCodeAt(i))>>>0;const next=()=>{h=(h+0x6D2B79F5)>>>0;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};const p=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=next()*(i+1)|0;[p[i],p[j]]=[p[j],p[i]]}const off=Math.floor(n*((Date.now()%26280000)/26280000));const o=new Array(n);p.forEach((v,i)=>{o[v]=(i-off+n)%n});return o}
 export class Show{
-  code='';ver=0;subs=new Set<()=>void>();players:Player[]=[];stage:'lobby'|'intro'|'game'|'result'|'reveal'='lobby';mode:'solo'|'team'='solo';teamCount=2;
+  code='';ver=0;subs=new Set<()=>void>();players:Player[]=[];stage:'lobby'|'intro'|'game'|'result'|'reveal'='lobby';mode:'solo'|'team'='solo';teamCount=2;langd:'kort'|'normal'|'lang'='normal';hls:any[]=[];
   total:Record<string,number>={};rawS:Record<string,number>={};def:GameDef|null=null;inst:Inst|null=null;queue:string[]=[];qi=0;match=false;history:any[]=[];
   dl=0;dlFn:any=null;timers:any[]=[];room:Pipe|null=null;pipes=new Map<string,{p:Pipe,last:string,seq:number,ids:Set<number>,lastSend:number}>();lastRes:any=null;loop:any=0;lastTick=0;dirty=false;usedPools:Record<string,number[]>={};revealStep=-1;error='';
   constructor(){
     let s:any=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch{}
-    if(s&&typeof s.code==='string'&&s.code.length===4&&Array.isArray(s.players)&&Date.now()-s.at<6*3600e3){this.code=s.code;this.players=s.players.filter((p:Player)=>p&&p.id&&!p.bot).map((p:Player)=>({...p,connected:false}));this.mode=s.mode==='team'?'team':'solo';this.teamCount=[2,3,4].includes(s.teamCount)?s.teamCount:2;this.total=s.total&&typeof s.total==='object'?s.total:{};this.queue=(Array.isArray(s.queue)?s.queue:[]).filter((i:string)=>byId(i));this.qi=+s.qi||0;this.match=!!s.match&&this.queue.length>0;this.history=Array.isArray(s.history)?s.history:[]}
+    if(s&&typeof s.code==='string'&&s.code.length===4&&Array.isArray(s.players)&&Date.now()-s.at<6*3600e3){this.code=s.code;this.players=s.players.filter((p:Player)=>p&&p.id&&!p.bot).map((p:Player)=>({...p,connected:false}));this.mode=s.mode==='team'?'team':'solo';this.langd=['kort','lang'].includes(s.langd)?s.langd:'normal';this.teamCount=[2,3,4].includes(s.teamCount)?s.teamCount:2;this.total=s.total&&typeof s.total==='object'?s.total:{};this.queue=(Array.isArray(s.queue)?s.queue:[]).filter((i:string)=>byId(i));this.qi=+s.qi||0;this.match=!!s.match&&this.queue.length>0;this.history=Array.isArray(s.history)?s.history:[]}
     else this.code=rnd('ABCDEFGHJKLMNPQRSTUVWXYZ');
     try{this.usedPools=JSON.parse(localStorage.getItem('ks-used-v1')||'{}')||{}}catch{}
     this.room=openPipe('r:'+this.code,m=>this.onRoom(m));
@@ -28,7 +28,7 @@ export class Show{
   }
   /** Sparar högst ett par gånger per sekund. Selfies gör rummet stort och spara blockerar bilden. */
   saveAt=0;save(){if(!this.saveAt)this.saveAt=Date.now()+400}
-  saveNow(){this.saveAt=0;try{localStorage.setItem(KEY,JSON.stringify({at:Date.now(),code:this.code,players:this.players,mode:this.mode,teamCount:this.teamCount,total:this.total,queue:this.queue,qi:this.qi,match:this.match,history:this.history}));localStorage.setItem('ks-used-v1',JSON.stringify(this.usedPools))}catch{}}
+  saveNow(){this.saveAt=0;try{localStorage.setItem(KEY,JSON.stringify({at:Date.now(),code:this.code,players:this.players,mode:this.mode,langd:this.langd,teamCount:this.teamCount,total:this.total,queue:this.queue,qi:this.qi,match:this.match,history:this.history}));localStorage.setItem('ks-used-v1',JSON.stringify(this.usedPools))}catch{}}
   bump(){this.ver++;this.subs.forEach(f=>f());this.dirty=true}
   sub=(f:()=>void)=>{this.subs.add(f);return()=>{this.subs.delete(f)}};
   frame(){
@@ -78,6 +78,7 @@ export class Show{
       const d=m.d;
       if(d?.ask){const a=d.ask;if(a.q&&a.a&&a.w?.length===3){this.customQ.push({cat:`Från ${p.name}`,q:String(a.q).slice(0,140),a:String(a.a).slice(0,50),w:a.w.map((x:any)=>String(x).slice(0,50))});this.bump()}return}
       if(d?.vip!==undefined){if(id===this.vip()?.id)this.vipCmd(d);return}
+      if(d?.joker){if(this.stage==='game'&&!this.paused)try{this.inst?.joker?.(id)}catch(e){console.error(e)}this.dirty=true;return}
       if(this.stage==='game'&&!this.paused&&d&&typeof d==='object')try{this.inst?.onInput?.(id,d)}catch(e){console.error(e)}
       this.dirty=true;
     }
@@ -98,7 +99,7 @@ export class Show{
       if(d.vip==='mode'&&(d.v==='solo'||d.v==='team')){this.mode=d.v;this.assignTeams()}
       if(d.vip==='teams'&&[2,3,4].includes(d.v)){this.teamCount=d.v;this.assignTeams()}
       if(d.vip==='bot+')this.addBot();if(d.vip==='bot-')this.dropBot();
-      if(d.vip==='sips')this.sips=!this.sips;
+      if(d.vip==='sips')this.sips=!this.sips;if(d.vip==='langd'&&['kort','normal','lang'].includes(d.v))this.langd=d.v;
       if(d.vip==='swap'){const p=this.players.find(x=>x.id===d.p);if(p)p.team=(p.team+1)%this.teamCount}
       if(d.vip==='single'&&byId(d.v))this.startSingle(d.v);
       if(d.vip==='match'&&Array.isArray(d.v)){const l=d.v.filter((i:any)=>typeof i==='string'&&byId(i));if(l.length)this.startMatch(l)}
@@ -106,6 +107,7 @@ export class Show{
     // Ett dubbeltryck ska bara hoppa ett steg
     if(d.vip==='skip'&&!lobby&&n-this.skipped>700){this.skipped=n;this.next()}
     if(d.vip==='step'&&!lobby&&n-this.skipped>700){this.skipped=n;this.skipStep()}
+    if(d.vip==='again'&&this.stage==='result'&&!this.match&&this.def){this.save();this.startSingle(this.def.id);return this.bump()}
     if(d.vip==='lobby'&&!lobby)this.toLobby();
     this.save();this.bump();
   }
@@ -129,17 +131,17 @@ export class Show{
     {const t=d.title.replace(/[!?]+$/,'')+'!',full=`${t} ${d.how}`;say(LINES.intro(d.title,d.how),hasVoice(full)?full:t)}if(this.players.length>before)setTimeout(()=>{},0);this.setCd(this.match?15000:20000,()=>this.beginGame());this.bump();
   }
   beginGame(){if(this.stage==='intro')hush();
-    if(!this.def)return;this.clear();resetBots();this.rawS={};this.players.forEach(p=>this.rawS[p.id]=0);this.stage='game';
+    if(!this.def)return;this.clear();resetBots();this.hls=[];this.rawS={};this.players.forEach(p=>this.rawS[p.id]=0);this.stage='game';
     try{this.inst=this.def.make(this.api());this.inst.start()}catch(e){this.fail(e)}this.bump();
   }
   /** Sixtens egen kommentar till spelet, om den är inspelad. */
   gameLine(id:string,ok:boolean){const a=(QUIPS[id]||[]).slice(ok?0:3,ok?3:6).filter(hasVoice);return a.length&&Math.random()<.7?a[Math.random()*a.length|0]:''}
   endGame(){
-    if(this.stage!=='game'&&this.stage!=='intro')return;this.clear();stopSong();stopBuf();snd.music(null);const d=this.def!;if(d.long)try{localStorage.removeItem('ks-maf-v1')}catch{}const final=(d.id==='allin'||!!d.direct)&&this.match;
+    if(this.stage!=='game'&&this.stage!=='intro')return;let hj:any[]=[];try{hj=[...this.hls,...(this.inst?.hojd?.()||[])]}catch(e){console.error(e)}this.clear();stopSong();stopBuf();snd.music(null);const d=this.def!;if(d.long)try{localStorage.removeItem('ks-maf-v1')}catch{}const final=(d.id==='allin'||!!d.direct)&&this.match;
     const mx=Math.max(1,...Object.values(this.rawS));const rows=this.players.map(p=>{const pts=final?(this.rawS[p.id]||0):Math.round(Math.max(0,this.rawS[p.id]||0)/mx*1000);return{p,pts}}).sort((a,b)=>b.pts-a.pts);
     rows.forEach(r=>this.total[r.p.id]=Math.max(0,(this.total[r.p.id]||0)+r.pts));
     if(this.match&&!final)this.history.push({game:d.title,winner:rows[0]?.p.name,avatar:rows[0]?.p.avatar,pts:rows[0]?.pts});
-    this.lastRes={rows:rows.map(r=>({id:r.p.id,name:r.p.name,avatar:r.p.avatar,photo:r.p.photo,color:r.p.color,pts:r.pts}))};this.stage='result';if(rows[0]&&!d.direct){this.stat(rows[0].p.id,'wins',1);const low=rows[rows.length-1].p,r=ROASTS[Math.random()*ROASTS.length|0],w=LINES.winSp();this.lastSip=this.sips&&rows.length>1?`${low.name} tar två klunkar. Vatten går också bra.`:'';say(`${rows[0].p.name} vann ${d.title}! ${low.name}: ${r}`,this.gameLine(d.id,true)||(Math.random()<.5?w:r))}this.inst=null;snd.sfx('fanfare');this.qi++;this.save();
+    this.lastRes={hj:hj.map(h=>({...h,p:this.players.find(p=>p.id===h.id)})).filter(h=>h.p).slice(0,3),rows:rows.map(r=>({id:r.p.id,name:r.p.name,avatar:r.p.avatar,photo:r.p.photo,color:r.p.color,pts:r.pts}))};this.stage='result';if(rows[0]&&!d.direct){this.stat(rows[0].p.id,'wins',1);const low=rows[rows.length-1].p,r=ROASTS[Math.random()*ROASTS.length|0],w=LINES.winSp();this.lastSip=this.sips&&rows.length>1?`${low.name} tar två klunkar. Vatten går också bra.`:'';say(`${rows[0].p.name} vann ${d.title}! ${low.name}: ${r}`,this.gameLine(d.id,true)||(Math.random()<.5?w:r))}this.inst=null;snd.sfx('fanfare');this.qi++;this.save();
     this.setCd(this.match?10000:600000,()=>this.afterResult());this.bump();
   }
   afterResult(){if(this.match&&this.qi<this.queue.length)this.intro(this.queue[this.qi]);else if(this.match)this.reveal();else this.toLobby()}
@@ -157,7 +159,8 @@ export class Show{
     after:(ms,f)=>{const p:any={at:Date.now()+ms/FAST,f:s.safe(f)};p.h=setTimeout(()=>{s.pend=s.pend.filter(x=>x!==p);p.f()},ms/FAST);s.pend.push(p);s.timers.push(p.h)},every:(ms,f)=>{const g=s.safe(f);s.timers.push(setInterval(()=>{if(!s.paused)g()},ms/FAST))},clearTimers:()=>s.clear(),
     countdown:(ms,f)=>s.setCd(ms,f),deadline:()=>s.dl,stopCountdown:()=>{s.dl=0;s.dlFn=null},now:()=>(s.paused||Date.now())-s.pAcc,stat:(p,k,n)=>s.stat(p,k,n),keep:(src,cap)=>{if(s.album.length<24)s.album.push({src,cap})},custom:()=>s.customQ.splice(0,3),mission:p=>s.missions[p],say:(t,x)=>say(t,x),quip:ok=>{if(Math.random()<.45){const l=s.gameLine(s.def?.id||'',ok);say(l||(ok?LINES.right():LINES.wrong()))}},sfx:n=>snd.sfx(n),music:n=>snd.music(n),end:()=>s.endGame(),
     code:()=>s.code,mode:()=>s.mode,teams:()=>s.teamList(),isFinal:()=>s.match,total:p=>s.total[p]||0,
-    used(k,n,pool,only){const all=[...Array(pool).keys()].filter(i=>!only||only(i));let u=s.usedPools[k]||[];const seen=new Set(u),ord=walk(k,pool);let free=all.filter(i=>!seen.has(i)).sort((a,b)=>ord[a]-ord[b]);let list=free.slice(0,n);if(list.length<n){const inAll=new Set(all),got=new Set(list);u=u.filter(i=>!inAll.has(i));free=all.filter(i=>!got.has(i)).sort((a,b)=>ord[a]-ord[b]);list=[...list,...free.slice(0,n-list.length)]}s.usedPools[k]=[...u,...list];s.save();return list},
+    n:(b,steg=1,min=1)=>Math.max(min,steg*Math.max(1,Math.round(b*({kort:.6,normal:1,lang:1.6}[s.langd])/steg))),hl:(e,t,id,v)=>{if(s.hls.length<6)s.hls.push({e,t,id,v})},
+    used(k,n,pool,only){n=Math.min(n,pool);const all=[...Array(pool).keys()].filter(i=>!only||only(i));let u=s.usedPools[k]||[];const seen=new Set(u),ord=walk(k,pool);let free=all.filter(i=>!seen.has(i)).sort((a,b)=>ord[a]-ord[b]);let list=free.slice(0,n);if(list.length<n){const inAll=new Set(all),got=new Set(list);u=u.filter(i=>!inAll.has(i));free=all.filter(i=>!got.has(i)).sort((a,b)=>ord[a]-ord[b]);list=[...list,...free.slice(0,n-list.length)]}s.usedPools[k]=[...u,...list];s.save();return list},
   }}
   teamList(){return Array.from({length:this.teamCount},(_,i)=>({id:i,...TEAM[i],members:this.players.filter(p=>p.team===i)})).filter(t=>t.members.length)}
   finalRows(){
@@ -168,13 +171,14 @@ export class Show{
     if(this.full.has(id)&&!this.players.some(x=>x.id===id))return{stage:'lobby',me:{name:'',avatar:'📺',color:'#ffc23d'},vip:false,dl:0,pv:{k:'wait',msg:'Rummet är fullt',sub:'Max 12 spelare. Vänta tills någon lämnar.',big:'🚪'},rate:1,canSkip:false,long:false};
     const p=this.players.find(x=>x.id===id);if(!p)return null;const v=this.vip();const isV=v?.id===id;
     let pv:any;
-    if(this.stage==='lobby')pv=isV?{k:'vipLobby',mode:this.mode,teams:this.teamCount,n:this.players.length,bots:this.players.filter(x=>x.bot).length,sips:this.sips,list:this.players.map(x=>({id:x.id,name:x.name,avatar:x.avatar,team:x.team}))}:{k:'seeGames',leader:v?.name||'Första spelaren'};
+    if(this.stage==='lobby')pv=isV?{k:'vipLobby',mode:this.mode,teams:this.teamCount,langd:this.langd,n:this.players.length,bots:this.players.filter(x=>x.bot).length,sips:this.sips,list:this.players.map(x=>({id:x.id,name:x.name,avatar:x.avatar,team:x.team}))}:{k:'seeGames',leader:v?.name||'Första spelaren'};
     else if(this.stage==='intro')pv={k:'intro',title:this.def?.title,how:this.def?.how,needs:this.def?.needs};
     else if(this.stage==='game'&&this.inst)try{pv=this.inst.phone(id)}catch(e){console.error(e);pv={k:'wait',msg:'Ett ögonblick'}}
+    else if(this.stage==='result'&&isV&&!this.match)pv={k:'igen',key:'igen',title:this.def?.title,pts:this.lastRes?.rows?.find((x:any)=>x.id===id)?.pts};
     else if(this.stage==='result')pv={k:'wait',msg:this.match?'Delresultat':'Resultat',sub:(()=>{const r=this.lastRes?.rows?.find((x:any)=>x.id===id);return r?`${r.pts} poäng i ${this.def?.title}`:''})()};
     else pv=isV?{k:'vipEnd'}:{k:'wait',msg:'Titta på tv:n',sub:'Sanningens ögonblick'};
     const team=this.mode==='team'?TEAM[p.team]:null;
-    return{paused:!!this.paused,stage:this.stage,mission:this.match?this.missions[id]:undefined,me:{name:p.name,avatar:p.avatar,color:team?.color||p.color,team:team?.name},vip:isV,dl:this.dl,pv,rate:Math.min(12,Math.floor(70/Math.max(1,this.players.filter(x=>!x.bot).length))),canSkip:isV&&this.stage!=='lobby',long:!!this.def?.long,b:__BUILD__};
+    return{paused:!!this.paused,stage:this.stage,mission:this.match?this.missions[id]:undefined,me:{name:p.name,avatar:p.avatar,color:team?.color||p.color,team:team?.name},vip:isV,dl:this.dl,pv,rate:Math.min(12,Math.floor(70/Math.max(1,this.players.filter(x=>!x.bot).length))),canSkip:isV&&this.stage!=='lobby',long:!!this.def?.long,jk:this.stage==='game'?(()=>{try{return this.inst?.jokerLage?.(id)}catch{return}})():undefined,how:this.stage==='game'&&this.def?[this.def.title,this.def.how]:undefined,b:__BUILD__};
   }
   push(id:string,force:boolean){
     const x=this.pipes.get(id);if(!x)return;const v=this.view(id);if(!v)return;const s=JSON.stringify(v);

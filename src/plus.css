@@ -1,0 +1,67 @@
+/* Joker, svit, ställning och höjdpunkter: gäller alla spel med rundor. */
+.stall{position:relative;width:min(94vw,calc(var(--n)*11vw));height:15vh;margin:2vh auto 0;flex:none}
+.stall>div{position:absolute;top:0;width:calc(94vw/12);margin-left:calc(94vw/-24);height:15vh;display:flex;flex-direction:column;align-items:center;transition:left .8s cubic-bezier(.3,1.35,.4,1)}
+.stall .av{width:7.4vh;height:7.4vh;font-size:5.2vh;line-height:7vh;text-align:center;border-radius:50%;background:#0008;box-shadow:0 0 0 .4vh var(--c)}
+.stall b{margin-top:.8vh;padding:.1vh .7vw;border-radius:99px;background:#0c0418d9;font-size:2.5vh;font-weight:800;line-height:1.25;white-space:nowrap}
+.stall em{position:absolute;top:-2.4vh;font-style:normal;font-family:'Bowlby One',serif;font-size:3vh;color:var(--lime);text-shadow:0 .2vh .6vh #000,0 0 .3vh #000;white-space:nowrap;animation:stupp 1.7s .15s both}.stall div:not(.plus) em{color:#ff9a9a}
+@keyframes stupp{0%{opacity:0;transform:translateY(4vh) scale(.5)}25%{opacity:1;transform:none}80%{opacity:1}100%{opacity:1;transform:translateY(-.4vh)}}
+.stall .etta .av{box-shadow:0 0 0 .6vh var(--gold)}.stall .etta b{background:var(--gold);color:var(--ink)}
+.stall u{position:absolute;left:62%;top:4.6vh;text-decoration:none;font-size:2.4vh;font-weight:800;white-space:nowrap;text-shadow:0 0 .5vh #000}.stall s{position:absolute;right:60%;top:4.4vh;text-decoration:none;font-size:3.2vh}
+.stall.många b{font-size:2vh}.stall.många em{font-size:2.4vh}.stall.många .av{width:6vh;height:6vh;font-size:4.2vh;line-height:5.8vh}
+.zs .stall,.nx .stall{width:100%}.zs .stall>div,.nx .stall>div{width:3vw;margin-left:-1.5vw}.zs .stall .av,.nx .stall .av{width:5vh;height:5vh;font-size:3.6vh;line-height:4.8vh}.zs .stall b,.nx .stall b{font-size:1.9vh;padding:0 .3vw}.zs .stall em,.nx .stall em{font-size:2.1vh}
+.jkm{position:absolute;right:-6%;bottom:-6%;text-decoration:none;font-size:3.4vh}
+.sistam{position:absolute;z-index:6;left:2vw;top:2.4vh;padding:.4vh 1vw;border-radius:1vh;background:var(--coral);font-family:'Bowlby One',serif;font-size:3.6vh;transform:rotate(-6deg);animation:pop .4s var(--ease) both}
+.sistab{position:absolute;z-index:9;left:0;right:0;top:38vh;display:flex;flex-direction:column;align-items:center;padding:3vh 0;background:linear-gradient(90deg,transparent,#e23b4ef2 18%,#e23b4ef2 82%,transparent);pointer-events:none;animation:sistin 2.3s both}.sistab b{font-family:'Bowlby One',serif;font-weight:400;font-size:11vh;line-height:1.05;text-shadow:0 .6vh 0 #0006}.sistab span{font-size:4.4vh;font-weight:800;color:#ffe9a8}
+@keyframes sistin{0%{opacity:0;transform:translateX(-60vw)}16%{opacity:1;transform:none}80%{opacity:1;transform:none}100%{opacity:0;transform:translateX(60vw)}}
+.hjr{display:flex;justify-content:center;gap:1.2vw;margin-top:2.6vh}.hjr>div{display:flex;align-items:center;padding:1.2vh 1.4vw;border-radius:1.8vh;background:#0c0418cc;box-shadow:inset 0 0 0 .3vh #ffc23d77;animation:pop .5s var(--ease) both}.hjr>div+div{margin-left:0}.hjr i{font-style:normal;font-size:6vh;margin-right:1vw}.hjr p{margin:0;display:flex;flex-direction:column;text-align:left}.hjr small{font-size:2.1vh;font-weight:700;color:var(--gold)}.hjr b{display:flex;align-items:center;font-size:3vh;line-height:1.3}.hjr .av{width:4vh;height:4vh;font-size:3vh;line-height:4vh;text-align:center;margin-right:.4vw}.hjr span{font-size:2.3vh}
+html.nogap .hjr>div+div{margin-left:1.2vw}
+/* Telefonen */
+.jokb{flex:none;width:100%;margin:4px 0 8px;padding:9px 12px;border-radius:16px;background:linear-gradient(100deg,#7b3fd6,#c23fa0);color:#fff;font-weight:800;font-size:17px;line-height:1.2;text-align:center;animation:rise .3s both}.jokb small{display:block;font-size:12px;font-weight:600;opacity:.9}.jokb.on{background:var(--gold);color:var(--ink);font-size:15px;padding:8px}
+.regb{flex:none;margin-left:auto;width:32px;height:32px;border-radius:50%;background:#ffffff24;font-weight:800;font-size:17px;padding:0}.regb~.clk{margin-left:4px}
+.wrad{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:14px}.wrad span{padding:6px 12px;border-radius:99px;background:#ffffff1f;font-weight:800;font-size:15px}
+@media (orientation:landscape) and (max-height:480px){.jokb{margin:0 0 4px;padding:5px 10px;font-size:14px}.jokb small{display:none}.wrad{margin-top:6px}}
+
+/* — Enskilda spel — */
+/* Priset är rätt: prispaket */
+.paket{display:flex;justify-content:center;align-items:stretch;margin:1vh auto}.paket>div{width:19vw;margin:0 .8vw;padding:2vh 1vw;border-radius:2.2vh;background:#fff7e8;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;animation:pop .5s var(--ease) both}.paket i{font-style:normal;font-size:11vh;line-height:1.15}.paket span{font-size:2.9vh;font-weight:800;line-height:1.15}.paket b{margin-top:1vh;font-family:'Bowlby One',serif;font-weight:400;font-size:3.4vh;color:#a02338;animation:pop .4s both}
+/* Dragkamp: stoppsignal */
+.tugr{position:absolute;z-index:5;left:0;right:0;top:20vh;text-align:center;padding:1.6vh 0;background:#e2263ff2;font-family:'Bowlby One',serif;font-size:9vh;line-height:1.1;animation:stoppin .25s var(--ease) both,stoppb .4s .25s infinite alternate}
+@keyframes stoppin{from{transform:scaleY(0)}to{transform:none}}@keyframes stoppb{to{background:#ff5a4d}}
+.dub{padding:.4vh 1vw;border-radius:99px;background:var(--gold);color:var(--ink);font-weight:800;animation:pop .4s var(--ease) both}
+/* Heta bomben: vändningar */
+.htw{position:absolute;z-index:5;left:50%;top:15vh;width:56vw;margin-left:-28vw;display:flex;flex-direction:column;align-items:center;text-align:center;padding:1.4vh 1vw;border-radius:2vh;background:var(--coral);animation:pop .5s var(--ease) both}.htw b{font-family:'Bowlby One',serif;font-weight:400;font-size:4.6vh;line-height:1.15}.htw span{font-size:2.8vh;font-weight:700}
+/* Duellen */
+.duelv.stor{font-size:4.6vh;margin-top:3vh}.duelv.stor .av{width:24vh;height:24vh;font-size:16vh;line-height:23vh}.duelv em{font-style:normal;font-family:'Bowlby One',serif;font-size:1.5em;line-height:1;color:var(--gold)}.duelv .v{animation:hoppa .7s var(--ease) 2}.duelv .v .av{box-shadow:0 0 0 .8vh var(--lime),0 0 5vh var(--lime)}
+@keyframes hoppa{0%,100%{transform:none}40%{transform:translateY(-3vh) scale(1.05)}}
+html.nogap .duelv>*+*{margin-left:3vw}
+/* Rita och gissa: bokstavsledtråd */
+.dmask{display:flex;flex-wrap:wrap;margin:1vh 0}.dmask i{font-style:normal;min-width:4.4vh;height:6vh;line-height:5.6vh;margin:0 .5vh .8vh 0;text-align:center;border-bottom:.5vh solid #fff8;font-size:4.2vh;font-weight:800;text-transform:uppercase}.dmask i.on{border-color:var(--gold);color:var(--gold);animation:pop .4s var(--ease) both}.dmask u{width:2.6vh}
+/* Bluffa: ett svar i taget */
+.blf>div.sant{animation:pop .5s var(--ease) both}.blf>div.lögn>span{text-decoration:line-through;text-decoration-thickness:.35vh;text-decoration-color:var(--coral)}
+/* Spionen: turordning */
+.spyo{display:flex;flex-wrap:wrap;justify-content:center;max-width:88vw;margin:1vh auto 2vh}.spyo>div{display:flex;flex-direction:column;align-items:center;width:10vw;margin:.6vh .5vw;opacity:.5;transition:transform .35s var(--ease),opacity .3s}.spyo .av{width:9vh;height:9vh;font-size:6.2vh;line-height:8.6vh;text-align:center;box-shadow:0 0 0 .4vh var(--c)}.spyo b{margin-top:.8vh;font-size:2.6vh;white-space:nowrap}.spyo .on{opacity:1;transform:scale(1.22)}.spyo .on .av{box-shadow:0 0 0 .6vh var(--gold),0 0 3vh var(--gold)}.spyo .on b{color:var(--gold)}.spyo .klar{opacity:.8}.spyo .klar .av{box-shadow:0 0 0 .4vh var(--lime)}
+/* Charader och Med andra ord */
+.plog.liten{margin:1vh auto;max-width:80vw}.plog.liten small{font-size:2.4vh;font-weight:700;align-self:center}.plog.liten span{font-size:2.2vh;padding:.5vh .9vw}
+html.nogap .plog>*{margin:.5vh .5vw}
+.mscore.stor{flex-direction:column;align-items:center}.mscore.stor span{margin:.7vh 0;min-width:34vw;text-align:center;font-size:5vh;opacity:1;animation:pop .5s var(--ease) both}.mscore.stor span:first-child{font-size:7vh;background:#ffc23d22}
+/* Stoppa klockan: klockan som ljuger */
+.falsk{font-family:'Bowlby One',serif;font-size:20vh;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--coral);animation:ljug .13s infinite alternate}@keyframes ljug{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
+/* Sänka skepp */
+.seab h3 small{display:block;font-size:2vh;line-height:1.2;font-weight:400}.seab h3 small i{display:inline;aspect-ratio:auto;background:none;font-size:2.4vh;letter-spacing:-.1vh;margin:0 .5vw;color:#9fdcff}.seab .s3{background:#5b1620;color:#fff}
+.searop{position:absolute;z-index:5;left:50%;top:42vh;transform:translateX(-50%);padding:1.6vh 3vw;border-radius:2vh;background:#0c2a3df2;box-shadow:0 0 0 .5vh #6cc6f0;font-family:'Bowlby One',serif;font-size:6vh;line-height:1.15;white-space:nowrap;animation:ropin .45s var(--ease) both}.searop.ok{background:#a3202df5;box-shadow:0 0 0 .5vh var(--gold)}.searop.kort{animation:ropin .4s var(--ease) both,roput .4s 1.7s forwards}
+@keyframes ropin{from{opacity:0;transform:translateX(-50%) scale(.4)}to{opacity:1;transform:translateX(-50%)}}@keyframes roput{to{opacity:0;visibility:hidden}}
+/* Ordjakten: missade ord */
+.fw.miss{justify-content:center}.fw.miss span{background:var(--gold)}html.nogap .fw>*{margin:4px}
+/* Bomben med manual */
+.bmod{display:flex;align-items:center;justify-content:center;font-size:3vh;font-weight:800;margin:1vh 0}.bmod .av{width:5.4vh;height:5.4vh;font-size:3.8vh;line-height:5.2vh;text-align:center;margin-right:.8vw}
+.bmods{display:flex;justify-content:center;margin:1.4vh 0}.bmods i{width:3.4vh;height:3.4vh;margin:0 .6vh;border-radius:50%;background:#0007;box-shadow:inset 0 0 0 .4vh #fff5}.bmods .klar{background:var(--lime);box-shadow:0 0 2vh var(--lime);animation:pop .4s var(--ease) both}.bmods .nu{background:var(--gold);animation:lampa .7s infinite alternate}@keyframes lampa{to{opacity:.35}}
+/* Kodnamn: ledtrådar hittills */
+.klogg{display:flex;flex-wrap:wrap;justify-content:center;margin-top:.6vh}.klogg span{margin:.3vh .3vw;padding:.2vh .8vw;border-radius:99px;border:.3vh solid;background:#0007;font-size:2.1vh;font-weight:800}
+.lgrid .nr{display:inline-block;min-width:4vh;border-radius:99px;background:var(--gold);color:var(--ink);font-size:2.8vh;line-height:3.6vh}
+.hud small{display:block;font-size:2vh;font-weight:700;opacity:.85;line-height:1.3}
+/* Jeopardyfinal och följdfråga i På spåret */
+.jfin{position:absolute;inset:0;pointer-events:none}.jfin .jc.dd h1{font-size:9vh}
+.spled.spfr{width:78vw;display:block}.spfr p{font-size:min(3.2vw,5.4vh)}.spfr .jo{max-width:none}
+/* Telefonen */
+.hjb{width:100%;margin-top:4px;padding:12px;border-radius:16px;background:#ffffff1f;box-shadow:inset 0 0 0 2px var(--gold);color:var(--gold);font-weight:800;font-size:16px}
+.tapper.rod{background:#d3223a;color:#fff;animation:skaka .12s infinite alternate}@keyframes skaka{from{transform:translateX(-3px)}to{transform:translateX(3px)}}
