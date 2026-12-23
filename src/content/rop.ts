@@ -7,5 +7,8 @@ final:['Final Jeopardy! Nu satsar ni i hemlighet. Hur mycket vågar ni?'],
 bonus:['Bonusrundan! Två tusen poäng om du löser frasen.'],
 bank:['Banken ringer!','Nu ringer banken igen. Deal, eller no deal?'],
 jakt:['Jägaren är efter er. Spring!'],
+schack:['Schack!','Schack! Akta kungen.'],
+matt:['Schackmatt!','Schackmatt! Partiet är över.'],
+remi:['Remi! Ingen vann den här gången.'],
 duell:['Duell! Klockan tickar.'],
 };

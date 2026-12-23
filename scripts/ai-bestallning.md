@@ -8,4 +8,10 @@ Gör en mp3 per rad. Spara som `public/voice/<filnamn>.mp3`. Lägg också till f
 
 | Filnamn | Text |
 |---|---|
+| y7niea.mp3 | Schack! Alla spelar på samma bräde. Flytta pjäserna på telefonen. Är ni flera i laget turas ni om att dra, och de andra kan föreslå drag. |
+| 18ozz6d.mp3 | Schack! |
+| 178ijc.mp3 | Schack! Akta kungen. |
+| ed7zax.mp3 | Schackmatt! |
+| m1zmwp.mp3 | Schackmatt! Partiet är över. |
+| 1yud438.mp3 | Remi! Ingen vann den här gången. |
 | vdu814.mp3 | Berget här är över tusen meter högt. |
