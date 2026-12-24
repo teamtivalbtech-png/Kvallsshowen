@@ -6,9 +6,9 @@ const slots=(c:any[])=>{const r:any[]=[];for(let i=0;i<=c.length;i++)r.push({id:
 const fits=(c:any[],i:number,y:number)=>(i===0||c[i-1].y<=y)&&(i===c.length||c[i].y>=y);
 const put=(c:any[],k:any)=>{const o=[...c,k];o.sort((a,b)=>a.y-b.y);return o};
 /** Jämför det man skrivit med facit. Stavfel, versaler och tillägg som (Remastered) eller feat. förlåts. */
-const norm=(x:string)=>x.toLowerCase().replace(/\(.*?\)|\[.*?\]/g,' ').replace(/\b(feat|ft|featuring)\b.*$/,' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,' ').replace(/^\s*the\s+/,'').replace(/\s+/g,' ').trim();
-const lev=(a:string,b:string)=>{let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]};
-const close=(g:any,f:string)=>{if(typeof g!=='string'||g==='-')return false;const a=norm(g);if(a.length<2)return false;const opts=[norm(f),...f.split(/,|&|\bfeat\.?|\bft\.?|\band\b|\boch\b/i).map(norm)].filter((x:string)=>x.length>1);return opts.some((b:string)=>lev(a,b)<=Math.floor(b.length/5))};
+export const norm=(x:string)=>x.toLowerCase().replace(/\(.*?\)|\[.*?\]/g,' ').replace(/\b(feat|ft|featuring)\b.*$/,' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,' ').replace(/^\s*the\s+/,'').replace(/\s+/g,' ').trim();
+export const lev=(a:string,b:string)=>{let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]};
+export const close=(g:any,f:string)=>{if(typeof g!=='string'||g==='-')return false;const a=norm(g);if(a.length<2)return false;const opts=[norm(f),...f.split(/,|&|\bfeat\.?|\bft\.?|\band\b|\boch\b/i).map(norm)].filter((x:string)=>x.length>1);return opts.some((b:string)=>lev(a,b)<=Math.floor(b.length/5))};
 class Lat{s:any=null;sn:any=null;nx:any=null;constructor(public api:any,public film=false){}
  get call(){return this.film?'FILMSTER':'HITSTER'}
  desc(k:any){return this.film?`${k.t} · ${k.y}`:`${k.t}, ${k.a} · ${k.y}`}

@@ -9,6 +9,10 @@ Gör en mp3 per rad. Spara som `public/voice/<filnamn>.mp3`. Lägg också till f
 | Filnamn | Text |
 |---|---|
 | y7niea.mp3 | Schack! Alla spelar på samma bräde. Flytta pjäserna på telefonen. Är ni flera i laget turas ni om att dra, och de andra kan föreslå drag. |
+| 1ivmp0i.mp3 | Hitster Bingo! Discokulan väljer kategori och alla svarar på samma låt. Rätt svar ger ett kryss på din bricka, och du väljer själv vilken ruta. Först med fem i rad vinner. |
+| 18chwcp.mp3 | Bingo! |
+| 1upxzk1.mp3 | Bingo! Vi har en vinnare. |
+| osq6zl.mp3 | Två bingo samtidigt! Nu avgörs det i ett utslag. |
 | 18ozz6d.mp3 | Schack! |
 | 178ijc.mp3 | Schack! Akta kungen. |
 | ed7zax.mp3 | Schackmatt! |
