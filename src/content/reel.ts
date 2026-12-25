@@ -24,7 +24,7 @@ export const REELS:any[]=[
  {id:'TcMBFSGVi1c',a:'Avengers: Endgame',w:['Justice League','Iron Man','Thor','Guardians of the Galaxy','Doctor Strange'],fq:'Vem är huvudskurken?',fa:'Thanos',fw:['Loki','Ultron','Red Skull']},
  {id:'unRfqHQFl9o',a:'Squid Game',w:['Alice in Borderland','The Hunger Games','Money Heist','All of Us Are Dead','Kingdom'],fq:'Vilket land kommer serien från?',fa:'Sydkorea',fw:['Japan','Kina','Thailand']},
 ...SCENES];
-import {EMOJI2} from './extra2';
+import {EMOJI2} from './extra2';import {EMOJI5} from './mer2';
 const E=`🧙⚡🦉|Harry Potter|Sagan om ringen|Narnia|Merlin
 👹💚🏰|Shrek|Hulken|Grinchen|Trolls
 🧊👸⛄|Frost|Snövit|Modig|Vaiana
@@ -62,4 +62,4 @@ const E=`🧙⚡🦉|Harry Potter|Sagan om ringen|Narnia|Merlin
 📎🏢😐|The Office|Silicon Valley|Parks and Rec|Suits
 🧽🍍🌊|Svampbob Fyrkant|Hitta Nemo|Kalle Anka|Moana
 🔵⚡🐭|Pokémon|Digimon|Tom och Jerry|Musse Pigg`;
-export const EMOJI=[...E.split('\n').map(l=>{const[e,a,...w]=l.split('|');return{emoji:e,a,w}}),...EMOJI2];
+export const EMOJI=[...E.split('\n').map(l=>{const[e,a,...w]=l.split('|');return{emoji:e,a,w}}),...EMOJI2,...EMOJI5];

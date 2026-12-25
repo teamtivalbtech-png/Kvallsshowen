@@ -21,7 +21,7 @@ class Ads extends Next{kick='Reklamkampen';spare:any[]=[];get pr(){return 'Vilke
 class Era extends RB{qms=30000;revealMs=7000;mood='';hint=1;song:any=null;audio:any=null;
  setup(){this.items=this.api.used('era',this.api.n(6),ERAS.length).map((i:number)=>ERAS[i])}start(){this.setup();this.nextRound()}
  begin(){const y=this.cur.y,i=this.idx;this.hint=1;const c=SONGS.filter((s:any)=>s.y===y);this.song=c.length?c[Math.random()*c.length|0]:null;this.audio=null;if(this.song)playSong(this.song).then(o=>{this.audio=o;this.api.refresh()});this.api.after(7000,()=>{if(this.idx===i&&this.phase==='q'){this.hint=2;this.api.sfx('tick');this.api.refresh()}});this.api.after(14000,()=>{if(this.idx===i&&this.phase==='q'){this.hint=3;this.api.sfx('tick');this.api.refresh()}})}
- ask(p:string){return{k:'slider',key:'s'+this.idx,prompt:'Vilket år är vi i?',min:1990,max:2026,step:1,unit:'',val:2008,sel:this.sel(p)}}
+ ask(p:string){return{k:'slider',key:'s'+this.idx,prompt:'Vilket år är vi i?',min:1985,max:2026,step:1,unit:'',val:2008,sel:this.sel(p)}}
  score(){this.hint=3;this.api.players().forEach(p=>{const a=this.ans[p.id];if(!a)return;const d=Math.abs(a.v-this.cur.y);const s=d===0?1000:d===1?700:d<=3?400:d<=5?150:0;this.api.award(p.id,s);a.s=s})}
  result(p:string){return{k:'wait',msg:`+${this.ans[p]?.s||0}`,big:'🕰️',sub:`Rätt år: ${this.cur.y}`,key:'r'+this.idx}}
  nextRound(){stopSong();super.nextRound()}}

@@ -288,17 +288,20 @@ export const SCENES=[
 export const MEL:any=[{n:'Grattis på födelsedagen',s:[[60,1],[60,1],[62,2],[60,2],[65,2],[64,4],[60,1],[60,1],[62,2],[60,2],[67,2],[65,4]]},{n:'Bä bä vita lamm',s:[[60,2],[60,2],[67,2],[67,2],[69,2],[69,2],[67,4],[65,2],[65,2],[64,2],[64,2],[62,2],[62,2],[60,4]]},{n:'Gubben Noak',s:[[60,2],[60,2],[60,2],[64,2],[62,2],[62,2],[62,2],[65,2],[64,2],[64,2],[62,2],[62,2],[60,4]]},{n:'Broder Jakob',s:[[60,2],[62,2],[64,2],[60,2],[60,2],[62,2],[64,2],[60,2],[64,2],[65,2],[67,4],[64,2],[65,2],[67,4]]}].slice(0);
 
 const NOAUDIO=/^(Jag Vill Ha Dig|Ängel|Sommar och sol|Dansa pausa)$/;
+// Samma sak med andra ord fanns två gånger. De här varianterna tas bort.
+const DUB=new Set(['Högertrafik införs i Sverige','Första månlandningen','Franska revolutionen bryter ut','USA:s självständighetsförklaring','Första Nobelprisen delas ut','ChatGPT lanseras','Eurosedlarna införs','Sverige går med i Nato','Levels av Avicii släpps','Fortnite släpps','Man använder bara tio procent av hjärnan','Vikingarna hade horn på hjälmarna i strid','Hur många minuter varar en fotbollsmatch?','Hur många länder är med i EU?','Hur högt är Eiffeltornet?','Hur högt är Mount Everest?','Hur lång är Vasaloppet?','Hur många länder finns i FN?']);
+import {TF5,TL5,CL5,FIB5} from './mer1';import {WORDS5,WHO5,LIKE5,SPY5,MIME5,SELFIE5,BOXES5} from './mer2';
 export const PRICES=[...PRICES0,...PR3];
-export const TF=[...TF0,...XTF,...TF3];
-export const TIMELINE=[...TIMELINE0,...XTL,...TL3];
-export const CLOSEST=[...CLOSEST0,...XCL,...CL3];
+export const TF=[...TF0,...XTF,...TF3,...L(TF5).map(([q,a])=>({q,a:a==='1'}))].filter(x=>!DUB.has(x.q));
+export const TIMELINE=[...TIMELINE0,...XTL,...TL3,...L(TL5).map(([t,y],i)=>({id:i+1000,t,y:+y}))].filter(x=>!DUB.has(x.t));
+export const CLOSEST=[...CLOSEST0,...XCL,...CL3,...L(CL5).map(([q,a,u])=>({q,a:+a,u}))].filter(x=>!DUB.has(x.q));
 import {SONGS5} from './songs5';
 export const SONGS=[...SONGS0,...XSONG,...SONGS2,...SONGS3,...SONGS4,...SONGS5].filter((s,i,a)=>!NOAUDIO.test(s.t)&&a.findIndex(x=>x.t===s.t&&x.a===s.a)===i);
-export const WORDS=[...new Set([...WORDS0,...XWORDS,...WORDS2])];
-export const FIB=[...FIB0,...XFIB,...FIB3];
-export const WHO=[...WHO0,...XWHO,...WHO2];
-export const LIKE=[...LIKE0,...XLIKE,...LIKE2];
-export const SPY=[...new Set([...SPY0,...XSPY,...SPY2])];
-export const MIME=[...MIME0,...XMIME,...MIME2];
-export const SELFIE=[...SELFIE0,...XSELFIE,...SELFIE2];
-export const BOXES=[...BOXES0,...BOXES2];
+export const WORDS=[...new Set([...WORDS0,...XWORDS,...WORDS2,...WORDS5])];
+export const FIB=[...FIB0,...XFIB,...FIB3,...L(FIB5).map(([q,a])=>({q,a}))].filter((x,i,l)=>!DUB.has(x.q)&&l.findIndex(y=>y.q===x.q)===i);
+export const WHO=[...WHO0,...XWHO,...WHO2,...WHO5];
+export const LIKE=[...LIKE0,...XLIKE,...LIKE2,...LIKE5];
+export const SPY=[...new Set([...SPY0,...XSPY,...SPY2,...SPY5])];
+export const MIME=[...MIME0,...XMIME,...MIME2,...MIME5];
+export const SELFIE=[...SELFIE0,...XSELFIE,...SELFIE2,...SELFIE5];
+export const BOXES=[...BOXES0,...BOXES2,...BOXES5];

@@ -70,3 +70,5 @@ export const PART:any={room:'Natt',act:'Natt',dawn:'Morgon',gnom:'Regering',gvot
 export const PARTS=['Natt','Morgon','Regering','Diskussion','Röstning'];
 export const ANN:any={room:{i:'🌙',t:'Natten faller',d:'Välj rum, och gör sedan ditt hemliga jobb.'},gnom:{i:'📡',t:'Dags för regeringsval',d:'Presidenten väljer kansler, och alla röstar öppet.'},talk:{i:'🗣️',t:'Diskussion',d:'Säg var du var. Vem ljuger?'},nom:{i:'⚖️',t:'Dags att rösta',d:'Vem ska åtalas?'}};
 export const TIPS:any={maffia:'Tips: Säg att du tvingades spela fascistiskt. Lägg misstankar på någon annan tidigt.',gudfar:'Tips: Bygg förtroende. Blir du kansler efter 2 fascistiska lagar vinner ni direkt.',polis:'Tips: Vänta med att avslöja dig. Hamnar du i fara, berätta vad du vet.',lakare:'Tips: Skydda den som verkar veta mest.',journalist:'Tips: Kolla rummet där någon säger sig ha varit.',vakt:'Tips: Bevaka den som verkar säker. Du ser om den smyger ut.',narr:'Tips: Var misstänkt men inte för mycket.',gast:'Tips: Fråga folk var de var och skriv upp vad som inte stämmer.'};
+import {DEATHS5,NIGHTS5} from './mer2';
+DEATHS.push(...DEATHS5);NIGHTS.push(...NIGHTS5);

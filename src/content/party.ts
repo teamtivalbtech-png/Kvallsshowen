@@ -280,3 +280,6 @@ Gone Girl|Amy kommer hem och Nick stannar med henne|Nick döms till döden|Amy b
 Forrest Gump|Forrest sätter sin son på skolbussen|Forrest blir president|Forrest springer för evigt|Jenny blir frisk
 `).map(l=>{const[t,a,...w]=l.split('|');return{t,a,w}});
 (RATHER as any[]).push(...RATHER3);(FEUD as any[]).push(...FEUD3);LINEBANK.push(...LINES3);FAKE_NEWS.push(...FEJK3);
+import {RATHER5,FEUD5,TRUE5,FAKE5,LINES5,MOODS5,ONE5,ENDS5} from './mer2';
+(RATHER as any[]).push(...RATHER5);(FEUD as any[]).push(...FEUD5);TRUE_NEWS.push(...TRUE5 as any);FAKE_NEWS.push(...FAKE5);LINEBANK.push(...LINES5);MOODS.push(...MOODS5);ONE.push(...ONE5 as any);ENDS.push(...ENDS5 as any);
+{const l=[...new Set(LINEBANK)];LINEBANK.splice(0,LINEBANK.length,...l)}

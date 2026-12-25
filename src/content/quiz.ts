@@ -105,8 +105,8 @@ Vilken ålder krävs för att handla på Systembolaget?|20|18|21|25
 Vad heter en cocktail med rom, lime, mynta och socker?|Mojito|Daiquiri|Cosmopolitan|Sidecar
 Vad brukar svenskar kalla mellandagarna-shoppingen?|Mellandagsrea|Black Friday|Cyber Monday|Julrea-veckan`,
 };
-import {EXTRA,CATS2} from './extra';import {QUIZ2,CATS3} from './quiz2';import {QUIZ3,HARD3} from './batch3';import {QUIZ4,CATS4} from './quiz4';
-export const QUIZ=[...Object.entries(R).flatMap(([c,s])=>s.split('\n').map(l=>{const[q,a,...w]=l.split('|');return{cat:c,q,a,w}})),...EXTRA,...QUIZ2,...QUIZ3,...QUIZ4];
+import {EXTRA,CATS2} from './extra';import {QUIZ5,HARD5} from './mer1';import {QUIZ2,CATS3} from './quiz2';import {QUIZ3,HARD3} from './batch3';import {QUIZ4,CATS4} from './quiz4';
+export const QUIZ=[...Object.entries(R).flatMap(([c,s])=>s.split('\n').map(l=>{const[q,a,...w]=l.split('|');return{cat:c,q,a,w}})),...EXTRA,...QUIZ2,...QUIZ3,...QUIZ4,...QUIZ5];
 export const CATS=[...new Set([...Object.keys(R),...CATS2,...CATS3,...QUIZ3.map(x=>x.cat),...CATS4])];
 // Allt eller inget: svårare frågor för finalen
 export const HARD=(`Vilket år grundades Stockholm enligt första skriftliga källan?|1252|1103|1397|1523
@@ -122,5 +122,8 @@ Vilket år landade Apollo 11 på månen?|1969|1967|1971|1965
 Vem målade Stjärnenatten?|Vincent van Gogh|Claude Monet|Edvard Munch|Paul Gauguin
 Vilket är det minsta landet i världen?|Vatikanstaten|Monaco|San Marino|Nauru\n`+HARD3).split('\n').map(l=>{const[q,a,...w]=l.split('|');return{q,a,w}});
 {const har=new Set((QUIZ as any[]).map(x=>x.q));for(const x of SVAR3)if(!har.has(x.q)&&!(HARD as any[]).some(h=>h.q===x.q))(HARD as any[]).push(x)}
+for(const x of HARD5)if(!(HARD as any[]).some(h=>h.q===x.q))(HARD as any[]).push(x);
+// Samma fråga med lite andra ord.
+const OMSAGT=new Set(['Vilken sprit är basen i en negroni?', 'Vem spelade Jack i Titanic?', 'Vem spelade Lisbeth Salander i de svenska filmerna?', 'Vad heter kaffehuset i Vänner?', 'Vilket land har vunnit flest herr-VM i fotboll?', 'Vilket är människans största organ?', 'Vilket vitamin bildas i huden av solljus?', 'Vilket år kom den första iPhonen?', 'Vilket elevhem tillhör Harry Potter?', 'Vem skapade Minecraft?', 'Vilken svensk spelstudio gör Battlefield?', 'Vad heter hjälten i The Legend of Zelda?', 'Vad heter Spider-Mans alter ego?', 'I vilken serie finns Sheldon Cooper?', 'Vad är Australiens huvudstad?', 'Vad är Kanadas huvudstad?', 'Vad är Turkiets huvudstad?', 'Vad heter världens största land till ytan?', 'Vilken är världens största ocean?', 'Vilken världsdel är Egypten i?', 'Vilken valuta används i Storbritannien?', 'Vem skapade Mumintrollen?', 'Vilket band hade sångaren Freddie Mercury?', 'Vilket band hade sångaren Kurt Cobain?', 'Vem kallas King of Pop?', 'Vilket företag grundade Erling Persson?']);
 // Samma fråga ska inte finnas två gånger, även om den ligger i två kategorier.
-{const sedd=new Set<string>();const l=(QUIZ as any[]).filter(x=>!sedd.has(x.q)&&sedd.add(x.q));QUIZ.splice(0,QUIZ.length,...l as any)}
+{const sedd=new Set<string>();const l=(QUIZ as any[]).filter(x=>!OMSAGT.has(x.q)&&!sedd.has(x.q)&&sedd.add(x.q));QUIZ.splice(0,QUIZ.length,...l as any)}

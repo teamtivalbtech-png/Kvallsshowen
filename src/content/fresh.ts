@@ -1,3 +1,4 @@
+import {QUOTES5,PHRASES5,ERAS5} from './mer2';
 import {FRASER3} from './extra3';
 // Innehåll till Reklamkampen, Tidsresan, Citatkampen och Baklängesrösten.
 export const ADS=[['GHES6m-6F3Q','Volvo'],['nT9AITewj1w','Old Spice'],['X13N-Bx17Oc','Coca-Cola'],['5syJjBQ_k6o','Snickers'],['NNerJzj1kjU','Cadbury'],['PFeLffetqrY','Evian'],['MOXQo7nURs0','Ikea'],['OWgXXyL3vEI','Budweiser'],['2zfqw8nhUwA','Apple'],['834gDrY2Hd8','Nike'],['6wAFG9OD-G0','Ica'],['Plp-NMSm5V4','Ica'],['GKy3LDn3F2U','Kalles kaviar'],['SOPPYENlpqY','Kalles kaviar'],['RGCyh2WZMo0','Comviq'],['Y1MEmKHzGHM','Comviq'],['Pmg-yL7eRgk','Tele2'],['O3j-3Yx0Dc0','Tele2'],['D8DghWBBBe0','Marabou'],['AsjTZ1hviRE','Marabou'],['YjLHy6ps6jY','Qstar'],['AzQon8OLwwg','Nivea'],['mjmdWZhPnWc','SEB'],
@@ -109,6 +110,9 @@ Jag har en plan.|Jönssonligan
 Det har jag aldrig provat förut, så det klarar jag helt säkert.|Pippi Långstrump
 Det är någonting man måste göra, annars är man ingen människa utan bara en liten lort.|Bröderna Lejonhjärta`.split('\n');
 export const QUOTES=Q.map(l=>{const[q,a]=l.split('|');return{q,a}});
+{const har=new Set(QUOTES.map(x=>x.q.toLowerCase().replace(/[^a-z]/g,'')));for(const x of QUOTES5)if(!har.has(x.q.toLowerCase().replace(/[^a-z]/g,'')))QUOTES.push(x as any)}
 export const QTITLES=[...new Set([...QUOTES.map(x=>x.a),'Solsidan','Rocky','Pulp Fiction','Kopps','Jurassic Park','Peaky Blinders','Stranger Things','Ensam hemma','Torsk på Tallinn','Sällskapsresan'])];
 export const PHRASES=['Jag har glömt min pinkod','Vem åt upp min kebab','Mamma ringer igen','Det var inte jag som fes','Jag älskar Ullared','Kan du swisha mig','Bussen gick för tio minuter sedan','Min katt är min chef','Jag dansar bäst på krogen','Det doftar fredagsmys','Jag har ätit för mycket tacos','Snälla låt mig sova','Vem har tagit min laddare','Jag är inte full jag är glad','Hallå det här är Sixten','Var är fjärrkontrollen','Jag kan flyga på måndagar','Min farmor spelar Fortnite','Korven är slut på Ikea','Jag är allergisk mot måndagar','Du har spenat mellan tänderna','Vi ses på Systemet','Jag köpte en till elsparkcykel','Banan banan banan'];
 PHRASES.push(...FRASER3);
+PHRASES.push(...PHRASES5);ERAS.push(...ERAS5);
+{const l=[...new Set(PHRASES)];PHRASES.splice(0,PHRASES.length,...l)}

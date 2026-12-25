@@ -43,3 +43,5 @@ export const FRASER:{c:string,t:string}[]=[
 ...f('Barndom på 00-talet','Sitta på MSN efter skolan|Bilddagboken|Lunarstorm|Club Penguin|Crazy Frog|Disco i gympasalen|Popcorn i mikron|Ringsignal för tjugo kronor|Sommarlov på Barnkanalen|Lördagsgodis från videobutiken'),
 ...f('Låt','Dancing Queen|Boten Anna|Wake Me Up|Mr Brightside|Öppna landskap|Bohemian Rhapsody|Billie Jean|Tusen och en natt|Euphoria|Sommartider|Fångad av en stormvind'),
 ];
+import {FRASER5} from './mer2';
+FRASER.push(...FRASER5);

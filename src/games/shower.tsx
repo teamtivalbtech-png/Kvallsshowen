@@ -1,5 +1,5 @@
 import {ropa,hasVoice,hostState} from '../host';import {ROP} from '../content/rop';import React from 'react';import {Av,Canvas,Stage,shuffle,nameOf,norm} from './base';import {ahead} from './action';import {useTick,rnd,clamp,lev} from './hjalp';
-import {QUIZ,HARD} from '../content/quiz';import {RESOR,Resa} from '../content/resor';import {ResaVid,resefilm} from './media';import {level} from '../lite';import {FRASER,Mal} from '../content/show';
+import {QUIZ,HARD} from '../content/quiz';import {RESOR,Resa} from '../content/resor';import {ResaVid,resefilm} from './media';import {level} from '../lite';import {FRASER,Mal} from '../content/show';import {rattFras} from '../ratt';
 // Sex tv-program: Jeopardy, Lyckohjulet, Deal or No Deal, På spåret, The Chase och The Floor.
 const kr=(n:number)=>Math.round(n).toLocaleString('sv-SE');
 const who=(api:any,id:string)=>api.players().find((p:any)=>p.id===id);
@@ -91,7 +91,7 @@ class Hjul{
   bokstav(p:string,c:string){if(this.step!=='bokstav'||p!==this.p||!ALFA.includes(c)||c.length!==1||this.hit.has(c)||this.fel[c])return;const vok=VOK.includes(c),har=this.cash[p]||0;if(vok&&har<VPRIS)return;this.api.stopCountdown();if(vok)this.cash[p]=har-VPRIS;const n=[...this.f.t.toUpperCase()].filter(x=>x===c).length;this.senast=c;this.antal=n;this.step='visa';
     if(n){this.hit.add(c);if(!vok)this.cash[p]=(this.cash[p]||0)+n*(HJUL[this.seg] as number);this.msg=`${n} ${c}${vok?'':`: +${kr(n*(HJUL[this.seg] as number))}`}`;this.api.sfx('correct')}else{this.fel[c]=1;this.msg=`Inget ${c}`;this.api.sfx('wrong')}
     this.api.after(2300,()=>{if(!this.dolda.size)return this.klar(p);if(n&&this.snurr<3)this.redo();else this.byt()});this.api.refresh()}
-  lös(p:string,t:string){if(this.bon&&p!==this.bon)return;if(this.step==='klar'||this.step==='hjul'&&this.t<0)return;const f=this.fb[p]||{n:0};if(f.n>=5)return;if(norm(t)===norm(this.f.t))return this.klar(p);this.fb[p]={n:f.n+1,t:`"${String(t).slice(0,30)}" är fel. ${4-f.n>0?`${4-f.n} försök kvar`:'Inga försök kvar'}`};this.api.sfx('wrong');this.api.refresh()}
+  lös(p:string,t:string){if(this.bon&&p!==this.bon)return;if(this.step==='klar'||this.step==='hjul'&&this.t<0)return;const f=this.fb[p]||{n:0};if(f.n>=5)return;if(rattFras(t,this.f.t))return this.klar(p);this.fb[p]={n:f.n+1,t:`"${String(t).slice(0,30)}" är fel. ${4-f.n>0?`${4-f.n} försök kvar`:'Inga försök kvar'}`};this.api.sfx('wrong');this.api.refresh()}
   klar(p:string){if(this.step==='klar')return;this.api.clearTimers();this.api.stopCountdown();const kvar=[...this.f.t.toUpperCase()].filter((c:string)=>c!==' '&&!this.hit.has(c)).length;this.step='klar';this.vinst=p;this.msg='';for(const[id,v] of Object.entries(this.cash) as any)if(v>0)this.api.award(id,id===p?v:Math.round(v/2));if(p&&this.bon){this.api.award(p,2000);this.api.hl('🎡','Klarade bonusrundan',p,'+2 000')}if(p){if(!this.bon)this.api.award(p,800+kvar*40);this.api.sfx('fanfare')}else this.api.sfx('reveal');this.api.after(6500,()=>this.nästa());this.api.refresh()}
   timeUp(){if(this.step==='hjul'){this.t=VARV;this.stanna()}else if(this.step==='klar')this.nästa()}
   onLeave(p?:string){if(p===this.p&&(this.step==='snurra'||this.step==='bokstav')){const t=this.tur;this.api.after(5000,()=>{if(this.tur===t&&p===this.p&&!inne(this.api,p!)&&(this.step==='snurra'||this.step==='bokstav')){this.api.stopCountdown();this.byt()}})}}
@@ -152,7 +152,8 @@ function DealTv({g,show}:any){const v=g.nu>=0?g.box[g.nu]:0,Sum=({l}:any)=><div 
 
 // — På spåret: ledtrådar från tio poäng till två. Dra i nödbromsen när du vet vart vi är på väg —
 const SP=[1000,800,600,400,200],LTID=15000;
-const rättMål=(m:Mal,t:string)=>{const a=norm(t);if(a.length<2)return false;return[m.n,...(m.alt||[])].map(norm).some(b=>a===b||b.length>3&&lev(a,b)<=Math.floor(b.length/5)||b.length>4&&a.split(' ').includes(b))};
+const MER:Record<string,string[]>={Stockholm:['Sthlm','Stockholms stad'],'Göteborg':['Götet','Goteborg'],'Malmö':['Malmo','Malmoe'],Visby:['Gotland'],'Köpenhamn':['Köpenhavn','Kobenhavn','Kbh','Kopenhagen'],Istanbul:['Konstantinopel','Constantinople'],'San Francisco':['SF','San Fran'],'New York':['NY','New York stad'],Barcelona:['Barca','Barna'],'Las Vegas':['Vegas'],Aten:['Atén','Athena'],Wien:['Vien','Wien stad'],Prag:['Prag stad'],'Åre':['Are','Årefjällen'],Tokyo:['Tokyo stad'],Hongkong:['HK'],Oslo:['Kristiania'],Reykjavik:['Rejkjavik','Reykavik'],Helsingfors:['Helsingfors stad'],Berlin:['Östberlin','Västberlin']};
+const rättMål=(m:Mal,t:string)=>{const a=norm(t);if(a.length<2)return false;return[m.n,...(m.alt||[]),...(MER[m.n]||[])].map(norm).some(b=>a===b||b.length>3&&lev(a,b)<=Math.floor(b.length/5)||b.length>4&&a.split(' ').includes(b))};
 // Klipp som inte gick att visa hoppas över på den här tv:n i två veckor.
 const DK='ks-doda-klipp2';const döda=():Set<string>=>{try{const o=JSON.parse(localStorage.getItem(DK)||'{}');return new Set(Object.keys(o).filter(k=>Date.now()-o[k]<12096e5))}catch{return new Set()}};const döm=(id:string)=>{if(!id)return;try{const o=JSON.parse(localStorage.getItem(DK)||'{}');o[id]=Date.now();localStorage.setItem(DK,JSON.stringify(o))}catch{}};
 type Seg={id:string;a:number;b:number};

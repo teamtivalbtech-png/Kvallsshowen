@@ -1,3 +1,4 @@
+import {NOS5} from './mer1';
 // Frågesport för dig född runt år 2000.
 import {NOS3} from './batch3';
 const R=`Vad hette Hannah Montanas pappa i serien, spelad av Billy Ray Cyrus?|Robby Ray|Oliver|Jackson|Rico
@@ -68,4 +69,4 @@ Vad hette Paris Hiltons dokusåpa med Nicole Richie?|The Simple Life|Keeping Up|
 Vilket MTV-program visade tonåringars extrema födelsedagsfester?|My Super Sweet 16|Pimp My Ride|Punk'd|Jackass
 Vilket MTV-program fixade upp gamla bilar?|Pimp My Ride|Top Gear|Gas Monkey|Bilprovningen
 Vilket MTV-program lurade kändisar?|Punk'd|Jackass|Viva La Bam|Teen Mom`;
-export const NOS=(R+'\n'+NOS3).split('\n').map(l=>{const[q,a,...w]=l.split('|');return{cat:'Nostalgi',q,a,w}}).filter(x=>!/Vad kallade man den irländska|Vilket kort spelade|fina och elaka|Vilken stil hade|Vilken karta|Vad heter pingvinen|Vilket godis kallas|Vilket Twilight-lag|Vilken söt bubblig/.test(x.q));
+export const NOS=(R+'\n'+NOS3+'\n'+NOS5).split('\n').map(l=>{const[q,a,...w]=l.split('|');return{cat:'Nostalgi',q,a,w}}).filter(x=>!/Vad heter klockan i Ben 10|Vad heter hundspelet på Nintendo|Vad kallade man den irländska|Vilket kort spelade|fina och elaka|Vilken stil hade|Vilken karta|Vad heter pingvinen|Vilket godis kallas|Vilket Twilight-lag|Vilken söt bubblig/.test(x.q));
