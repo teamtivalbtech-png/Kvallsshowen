@@ -63,7 +63,9 @@ const CLIPS=[
  {id:'RM_5tJncHww',t:'Zlatan mot England 2012',start:0,stop:5,after:9,a:'Han cykelsparkar in bollen från 30 meter',w:['Han nickar i ledstången','Målvakten plockar enkelt bollen','Domaren blåser av']},
  {id:'J---aiyznGQ',t:'Keyboard Cat',start:0,stop:3,after:7,a:'Katten börjar spela keyboard',w:['Katten somnar','Katten hoppar ner','Ägaren tar katten']},
 ];
-let ytLoad:Promise<void>|null=null;const yt=()=>ytLoad||=new Promise(ok=>{(window as any).onYouTubeIframeAPIReady=()=>ok();const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{};document.head.appendChild(s)});
+let ytLoad:Promise<void>|null=null;
+/** Hämtar YouTubes spelare. Gick det inte, eller tar det för lång tid, görs ett nytt försök, för annars väntar alla videospel i onödan. */
+const yt=()=>ytLoad||=new Promise(ok=>{let n=0;(window as any).onYouTubeIframeAPIReady=()=>{n=-1;ok()};const hämta=()=>{if(n<0)return;n++;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api'+(n>1?'?f='+n:'');let gjort=false;const igen=()=>{if(gjort||n<0)return;gjort=true;s.remove();if((window as any).YT?.Player)return ok();if(n<8)setTimeout(hämta,Math.min(8000,1000*n));else{ytLoad=null}};s.onerror=igen;setTimeout(igen,7000);document.head.appendChild(s)};hämta()});
 export class Next extends RB{qms=120000;get pr(){return 'Vad händer sen?'}kick='Vad händer sen?';revealMs=9000;o:string[]=[];ready=false;fallback=false;
  setup(){this.items=this.api.used('clip',this.api.n(4),CLIPS.length).map((i:number)=>CLIPS[i])}
  begin(){const c=this.cur;if(c.id&&!c.adj){c.adj=1;let o=0;try{o=Math.max(-9,Math.min(9,+(localStorage.getItem('ks-clip-'+c.id)||0)||0))}catch{};c.stop=Math.max(2,c.stop+o);c.start=Math.max(0,c.stop-10)}this.ready=false;this.fallback=false;this.revealMs=(c.after+1)*1000+(c.id&&!c.bak?5000:0);this.o=shuffle([c.a,...c.w]);const i=this.idx;this.api.after(Math.max(9000,(c.stop-c.start)*1000+7000)+(c.id?17000:0),()=>{if(this.idx===i&&!this.ready){this.fallback=true;this.open()}})}
@@ -202,6 +204,36 @@ export const MEDIAG=[
 {id:'zoom',title:'Zooma ut',tag:'Från närbild till helhet',how:'Bilden zoomas ut. Svara tidigt för mest poäng.',cat:'Bild',icon:'🔍',mins:4,make:(a:any)=>new Zoom(a),Tv:ZoomTv},
 {id:'next',title:'Vad händer sen?',tag:'Klippet fryser',how:'Ett kort klipp stannar. Gissa vad som händer sen.',cat:'Bild',icon:'⏸️',mins:4,make:(a:any)=>new Next(a),Tv:NextTv},
 ];
+/** Tv-appens egna funktioner. Finns från version 1.5. */
+export const tvApp=():any=>(window as any).KvTV||null;
+/** Den gamla tv-appen utger sig för att vara en dator, och då stoppar YouTube hela filmer efter ungefär en minut. */
+export const gammalApp=()=>!tvApp()&&/KvallsshowenTV/.test(navigator.userAgent);
+/** Karaoke: hela videon med ljud, utan något ovanpå. onStopp kommer när YouTube slutar lämna ut filmen, onFel när den inte går att visa alls. */
+export function KaraokeFilm({id,nr,hog,paus,onLive,onSlut,onStopp,onFel,onTitel}:any){const F=useRef<any>({});F.current={paus,onLive,onSlut,onStopp,onFel,onTitel};const[muted,setM]=React.useState(false);const[on,setOn]=React.useState(false);
+ useEffect(()=>{resefilm.stopp();let live=true,t:any=0;const T0=Date.now();let T=T0,knuff=T0,ct=0,om=0,visad=false,pausad=false,laddat=0,stopp=0,lagg=0,läge=-1;setOn(false);setM(false);
+  const rapport=(vad:string,kod?:any)=>{try{navigator.sendBeacon?.('/api/logg',JSON.stringify({vad:'karaoke '+vad,id,kod,ct:Math.round(ct),buf:Math.round(laddat),längd:Math.round(Y.p?.getDuration?.()||0),start:lagg,om,kval:Y.p?.getPlaybackQuality?.(),skärm:innerWidth+'x'+innerHeight+'@'+devicePixelRatio,lite:level,app:tvApp()?.version?.()||'',ua:navigator.userAgent.slice(0,180)}))}catch{}};
+  const klar=(vad:string,f:any,kod?:any)=>{if(!live)return;live=false;clearInterval(t);rapport(vad,kod);f?.(ct,kod)};
+  const plats=()=>{const r=(document.querySelector('.tv')||document.body).getBoundingClientRect(),n='kar'+r.width+'x'+r.height;if(Y.box.style.display==='block'&&Y.plats===n)return;Y.plats=n;document.documentElement.classList.add('vidon');Object.assign(Y.box.style,{display:'block',left:'0px',top:'0px',width:r.width+'px',height:r.height+'px',zIndex:'8'});const f=Y.box.querySelector('iframe') as HTMLIFrameElement|null;if(!f)return;const B=Math.min(r.width,r.height*16/9),W=Math.min(B,MAXB/devicePixelRatio),H=B*9/16,
+   // Stående filmer har texten i en smal ruta en bit ner. Den förstoras så att den fyller skärmen.
+   s=hog?2.25:1,z=B/W*s;Object.assign(f.style,{width:W+'px',height:W*9/16+'px',transformOrigin:'0 0',transform:z>1.01?`scale(${z})`:'none',left:(r.width-B*s)/2+'px',top:(hog?r.height*.47-H*s*.39:(r.height-H)/2)+'px'})};
+  const vakt=setTimeout(()=>{if(!t)klar('fel',F.current.onFel,'ingen spelare')},35000);
+  yt().then(ytPlayer).then((p:any)=>{if(!live)return;clearTimeout(vakt);Y.box.classList.add('sang','live');plats();
+   Y.err=(kod:any)=>{if(!live)return;if([2,100,101,150,153].includes(kod))return klar('spärrad',F.current.onFel,kod);if(ct>30)return klar('stopp',F.current.onStopp,kod);if(om++<2){T=Date.now();p.loadVideoById({videoId:id,startSeconds:Math.max(0,ct-1)})}else klar('fel',F.current.onFel,kod)};
+   Y.cb=(s:number)=>{if(!live)return;läge=s;if(s===1){utanText();if(!visad){visad=true;lagg=Date.now()-T0;setOn(true);F.current.onLive?.();const v=p.getVideoData?.();if(v?.title)F.current.onTitel?.(v.title)}if(p.isMuted?.()){p.unMute();setTimeout(()=>{if(live)setM(!!p.isMuted?.())},700)}else setM(false)}if(s===0&&visad)klar('hela',F.current.onSlut)};
+   try{p.setPlaybackRate?.(1);p.unMute();p.setVolume(100);p.loadVideoById({videoId:id,startSeconds:0})}catch{}
+   t=setInterval(()=>{if(!live)return;plats();const n=Date.now(),ps=p.getPlayerState?.(),d=p.getDuration?.()||0,c=p.getCurrentTime?.()||0;laddat=(p.getVideoLoadedFraction?.()||0)*d||laddat;
+    if(isBg()){T=n;return}
+    if(F.current.paus){if(!pausad){pausad=true;p.pauseVideo()}T=n;return}if(pausad){pausad=false;p.playVideo();T=n}
+    if(ps===1&&c!==ct){ct=c;T=n;stopp=0}
+    if(visad&&d>5&&c>=d-.6)return klar('hela',F.current.onSlut);
+    // Bara den första minuten kom: ge upp direkt i stället för att vänta på YouTubes felruta.
+    if(visad&&ps!==1&&d>75&&laddat>48&&laddat<63&&ct>laddat-6){if(!stopp)stopp=n;else if(n-stopp>3500)return klar('stopp',F.current.onStopp,'minut')}
+    if((ps===2||ps===5||ps===-1)&&n-knuff>2500){knuff=n;p.playVideo()}
+    if(n-T>(visad?14000:22000)){T=n;if(om++<2)p.loadVideoById({videoId:id,startSeconds:Math.max(0,ct-1)});else if(ct>30)klar('stopp',F.current.onStopp,'tyst');else klar('fel',F.current.onFel,'tid')}},250)}).catch(()=>klar('fel',F.current.onFel,'spelare'));
+  return()=>{live=false;clearTimeout(vakt);clearInterval(t);Y.cb=null;Y.err=null;Y.box?.classList.remove('sang');packaIhop()}},[id,nr]);
+ useEffect(()=>{snd.duck(true);return()=>snd.duck(false)},[]);
+ useEffect(()=>{if(!muted)return;const f=()=>{try{Y.p.unMute();Y.p.setVolume(100);Y.p.playVideo();setM(false)}catch{}};window.addEventListener('pointerdown',f);window.addEventListener('keydown',f);return()=>{window.removeEventListener('pointerdown',f);window.removeEventListener('keydown',f)}},[muted]);
+ return <>{!on&&<div className="karladd"><i/><p>Låten laddar</p></div>}{muted&&<div className="big vsound">🔊 Tryck på fjärrkontrollen för ljud</div>}</>}
 /** Visar filmens trailer i en ruta på tv:n. Börjar en bit in och slutar före eftertexten, där premiärdatumet brukar stå. loop: börjar om i stället för att försvinna. */
 export function FilmClip({ids,big,bw=56,small,tiny,top,from=6,cls,loop,dold,onPlay,onGone,onWait}:{ids:string[],big?:boolean,bw?:number,small?:boolean,tiny?:boolean,top?:boolean,from?:number,cls?:string,loop?:boolean,dold?:boolean,onWait?:(v:boolean)=>void,onPlay?:()=>void,onGone?:()=>void}){const box=useRef<HTMLDivElement>(null);const[n,setN]=React.useState(0);const[on,setOn]=React.useState(false);const[muted,setM]=React.useState(false);const[gone,setGone]=React.useState(false);const id=ids[n];const bigR=useRef(big);bigR.current=big;const vR=useRef<any>({});vR.current={dold,onWait};
  useEffect(()=>{resefilm.stopp();if(!id){setGone(true);return}let live=true,t:any,T=Date.now(),knuff=T,started=false,om=0,mät=rullmätare();setOn(false);const S=Math.max(1.2,from),från0=S>=FÖRE?S-FÖRE:0;const bad=()=>{if(!live)return;live=false;clearInterval(t);setN(x=>x+1)};
