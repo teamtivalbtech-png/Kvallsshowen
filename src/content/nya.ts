@@ -212,6 +212,8 @@ kräver skadestånd i godis
 går fri, men juryn håller ögonen öppna
 bjuds in till Nyhetsmorgon
 kramar sin försvarsadvokat, som är en krukväxt`);
-import {PANN5,EMOJIT5,BROTT5,BEVIS5,FORSVAR5,STRAFF5,FRIAD5} from './mer2';
+import {PANN5,EMOJIT5,BROTT5,BEVIS5,FORSVAR5,STRAFF5,FRIAD5} from './mer2';import {PANN6,EMOJIT6,BROTT6,BEVIS6,FORSVAR6} from './mer4';
 for(const k in PANN5)PANN[k]=[...new Set([...(PANN[k]||[]),...PANN5[k]])];for(const k in EMOJIT5)EMOJIT[k]=[...new Set([...(EMOJIT[k]||[]),...EMOJIT5[k]])];
 BROTT.push(...BROTT5);BEVIS.push(...BEVIS5);FORSVAR.push(...FORSVAR5);STRAFF.push(...STRAFF5);FRIAD.push(...FRIAD5);
+for(const k in PANN6)PANN[k]=[...new Set([...(PANN[k]||[]),...PANN6[k]])];for(const k in EMOJIT6)EMOJIT[k]=[...new Set([...(EMOJIT[k]||[]),...EMOJIT6[k]])];
+BROTT.push(...BROTT6);BEVIS.push(...BEVIS6);FORSVAR.push(...FORSVAR6);

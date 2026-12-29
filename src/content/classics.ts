@@ -34,7 +34,8 @@ export const ALIAS=w(`Paraply Cykel Toalett Kylskåp Tandborste Bastu Midsommar 
 export const LIAR:any={Mat:w('Pizza Hamburgare Banan Glass Korv Sushi Taco Pannkaka'),Djur:w('Elefant Giraff Bläckfisk Haj Snigel Fladdermus Krokodil Struts'),Yrken:w('Polis Tandläkare Pirat Astronaut Clown Kock Brandman Domare'),Saker:w('Paraply Toalett Cykel Gitarr Stege Mikrofon Kylskåp Tält'),Platser:w('Strand Skola Kyrka Sjukhus Fängelse Flygplats Slott Bastu'),Fritid:w('Fiske Skidåkning Bowling Golf Dans Karaoke Bio Yoga')};
 // Påfyllning
 const ny=<T,>(a:T[],b:T[])=>{for(const x of b)if(!a.includes(x))a.push(x)};ny(KODORD,KOD3);ny(SPECTRA as any[],SPEKTRA3);ny(VISKSTART,VISK3);ny(FIB2 as any[],FIB3B);ny(TRE,TRE3);for(const k in LIAR3){LIAR[k]=LIAR[k]||[];ny(LIAR[k],LIAR3[k])}
-import {KOD5,SPECTRA5,VISK5,TRE5,ALIAS5,LIAR5} from './mer2';
+import {KOD5,SPECTRA5,VISK5,TRE5,ALIAS5,LIAR5} from './mer2';import {KOD6,SPECTRA6,VISK6,TRE6,ALIAS6,LIAR6} from './mer4';
 ny(KODORD,KOD5);ny(SPECTRA as any[],SPECTRA5);ny(VISKSTART,VISK5);ny(TRE,TRE5);ny(ALIAS,ALIAS5);for(const k in LIAR5){LIAR[k]=LIAR[k]||[];ny(LIAR[k],LIAR5[k])}
 // Samma skala två gånger, eller åt andra hållet.
 {const har=new Set<string>();const l=(SPECTRA as any[]).filter(x=>{const k=[...x].map((y:string)=>y.toLowerCase()).sort().join('|');return !har.has(k)&&har.add(k)});(SPECTRA as any[]).splice(0,SPECTRA.length,...l)}
+ny(KODORD,KOD6);ny(SPECTRA as any[],SPECTRA6);ny(VISKSTART,VISK6);ny(TRE,TRE6);ny(ALIAS,ALIAS6);for(const k in LIAR6){LIAR[k]=LIAR[k]||[];ny(LIAR[k],LIAR6[k])}

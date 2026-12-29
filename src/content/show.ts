@@ -45,3 +45,4 @@ export const FRASER:{c:string,t:string}[]=[
 ];
 import {FRASER5} from './mer2';
 FRASER.push(...FRASER5);
+import {FRASER6} from './mer4';FRASER.push(...FRASER6);

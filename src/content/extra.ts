@@ -164,7 +164,7 @@ Vilken regissör gjorde Barbie?|Greta Gerwig|Sofia Coppola|Christopher Nolan|Ari
 Vilken film från 2019 gjorde en sydkoreansk regissör Oscarsbästa?|Parasite|Roma|Minari|1917
 Vad heter Hogwarts rektor?|Albus Dumbledore|Minerva McGonagall|Severus Snape|Sirius Black
 Vilken serie heter "Skärgårdsdoktorn"?|Svensk tv-serie|Amerikansk film|Podcast|Bok`,
-'Fest & vuxenliv':`Vad kallas 25 cl öl i Sverige ofta på krogen?|Mellanöl-glas eller stort glas? Liten stark|Stor stark|Bägare|Halvliter
+'Fest & vuxenliv':`Vad kallas ett stort glas starköl på svenska krogar?|Stor stark|Liten lätt|Full bägare|Lång blond
 Vilken öl säljs som "starköl" på Systembolaget minst?|Över 3,5 % alkohol|Över 2,25 %|Över 7 %|Över 5 %
 Vilken dryck blir en "Vodka Red Bull"?|Vodka och energidryck|Gin och tonic|Rom och cola|Whisky och läsk
 Vad heter drinken med tequila, lime och trippelsek?|Margarita|Cosmopolitan|Mojito|Aperol Spritz
