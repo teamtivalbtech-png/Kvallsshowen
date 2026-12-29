@@ -1,7 +1,7 @@
 // Skickar trasig indata till alla spel, tappar spelare mitt i och letar efter krascher och trasig text.
 import {createRequire} from 'module';import fs from 'fs';const {chromium}=createRequire('/')('playwright');
 const FAST=+(process.env.FAST||10),SECS=+(process.env.SECS||9);const only=process.argv[2]?process.argv[2].split(','):null;
-const b=await chromium.launch();const c=await b.newContext({viewport:{width:1920,height:1080}});const tv=await c.newPage();const errs=[];
+const b=await chromium.launch(process.env.GL?{args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}:{});const c=await b.newContext({viewport:{width:1920,height:1080}});const tv=await c.newPage();const errs=[];
 tv.on('pageerror',e=>errs.push('PE '+e.message+' '+(e.stack||'').split('\n').slice(1,3).join(' ')));tv.on('console',m=>{if(m.type()==='error'&&!/Failed to load|ERR_|404|itunes|net::/.test(m.text()))errs.push('CE '+m.text().slice(0,300))});
 await tv.goto(`http://localhost:4173/tv?local=1&fast=${FAST}&lite=2`);await tv.waitForFunction(()=>window.__show);
 await tv.evaluate(()=>{const s=__show;for(let i=0;i<6;i++)s.onRoom({t:'hello',pid:'hum'+i,name:'Hum'+i,avatar:'🦊'});window.__seen=setInterval(()=>{s.players.forEach(p=>{if(!p.gone)p.seen=Date.now()})},300);

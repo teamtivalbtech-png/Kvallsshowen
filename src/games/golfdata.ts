@@ -1,0 +1,2 @@
+// Krafterna i Galna golfen. Egen fil så att telefonen slipper ladda hela spelet.
+export const GKRAFT:Record<string,{e:string,n:string,d:string,egen?:boolean}>={magnet:{e:'🧲',n:'Magnet',d:'Hålet drar till sig ditt nästa slag',egen:true},gratis:{e:'🎟️',n:'Gratisslag',d:'Nästa slag räknas inte',egen:true},kub:{e:'🧊',n:'Fyrkantig boll',d:'Alla andras bollar blir kuber'},is:{e:'⛸️',n:'Halka',d:'Alla andras bollar glider iväg'},byt:{e:'🔀',n:'Byt plats',d:'Byt plats med den som ligger närmast hålet'},bomb:{e:'💥',n:'Smäll',d:'Knuffar bort alla bollar i närheten'}};

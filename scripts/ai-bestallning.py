@@ -11,7 +11,7 @@ v=set(json.load(open('src/content/voice.json')))
 lines=[]
 for f in glob.glob('src/games/*.tsx'):
     t=open(f).read()
-    for m in re.finditer(r"\{id:'(\w+)',title:(?:'([^']+)'|\"([^\"]+)\"),tag:'[^']*',how:'([^']+)'",t):
+    for m in re.finditer(r"\{id:'(\w+)',(?:ny:true,)?title:(?:'([^']+)'|\"([^\"]+)\"),tag:'[^']*',how:'([^']+)'",t):
         n=m.group(2) or m.group(3);tt=re.sub(r'[!?]+$','',n)+'!';lines.append(f"{tt} {m.group(4)}")
 c=open('src/content/maffia.ts').read()
 for m in re.finditer(r"^\{i:'.*?d:\[(.*)\]\},$",c,re.M):lines.append(' '.join(re.findall(r"'([^']*)'",m.group(1))))
