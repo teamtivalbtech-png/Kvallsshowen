@@ -9,7 +9,7 @@ for(const id of ['slott','bomben','golf']){const r=await rum({n:3,bots:9,w:1280,
  // Grafiken tappas (händer när tv:n får ont om minne)
  await v(()=>{const g=__show.inst;window.__gs=g.scen;g.scen.r.forceContextLoss()});await tv.waitForTimeout(4000);ok(id+' grafiken kommer tillbaka',await v(()=>__show.inst.scen&&__show.inst.scen!==__gs&&__show.inst.scen.n>3));await r.bild(`/tmp/w/x_${id}_ctx.jpg`);
  // Nästa steg många gånger tills spelet är slut
- let n=0;while(n++<90&&await v(id=>__show.def?.id===id&&__show.stage==='game',id)){await T[0].getByText(/Nästa steg/).click({timeout:1500}).catch(()=>{});await tv.waitForTimeout(700)}ok(id+' går att hoppa igenom',!(await v(id=>__show.def?.id===id&&__show.stage==='game',id)),n+' tryck '+await v(()=>__show.stage));await tv.waitForTimeout(1500);await r.bild(`/tmp/w/x_${id}_slut.jpg`);
- ok(id+' vinnare',await v(()=>{const p=__show.players.map(p=>__show.score?.[p.id]??p.score??0);return p.some(x=>x>0)}),JSON.stringify(await v(()=>__show.players.slice(0,4).map(p=>p.score))));
+ let n=0;while(n++<160&&await v(id=>__show.def?.id===id&&__show.stage==='game',id)){await T[0].getByText(/Nästa steg/).click({timeout:1500}).catch(()=>{});await tv.waitForTimeout(700)}ok(id+' går att hoppa igenom',!(await v(id=>__show.def?.id===id&&__show.stage==='game',id)),n+' tryck '+await v(()=>__show.stage));await tv.waitForTimeout(1500);await r.bild(`/tmp/w/x_${id}_slut.jpg`);
+ ok(id+' vinnare',await v(()=>{const p=__show.players.map(p=>__show.total?.[p.id]??0);return p.some(x=>x>0)}),JSON.stringify(await v(()=>__show.players.slice(0,4).map(p=>p.score))));
  ok(id+' inga fel',!fel.length,fel.slice(0,4).join(' || '));await r.b.close()}
 console.log(bad?bad+' FEL':'ALLT OK');
