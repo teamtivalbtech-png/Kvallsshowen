@@ -140,5 +140,115 @@ Bröderna Lejonhjärta|1977|🦁|The Brothers Lionheart|PgquR4CYrag,QDYQNzPYDMc
 Kopps|2003|🚓||aJFdePDqKrY,syfPmyBN5aY,FuPjdHFm99w
 Smala Sussie|2003|🚬||6kryaevzrzo,Q8Drrm6Mlco
 Triangle of Sadness|2022|🛥️||W_fbnqy5B4g,DUxiaZ0RCZg,S2CDyOEmhRE
-The Square|2017|🔲||IcmMYzyVt5Y,G1WKRzz8yX8,aLCEnZp7RMk`;
+The Square|2017|🔲||IcmMYzyVt5Y,G1WKRzz8yX8,aLCEnZp7RMk
+Goonies|1985|🏴‍☠️|The Goonies|hJ2j4oWdQtU,lYLAGAwcpSQ,AaM2vMbY4_Y
+Karate Kid|1984|🥋|The Karate Kid|r_8Rw16uscg,xlnm0NtPoVs,9UkP5hV7fOA
+Blade Runner|1982|🤖||eogpIG53Cis,qoEyZoOTtss,t9ZxmJbWRx4
+Aliens|1986|👾||oSeQQlaCZgU,iaUXuY3U4Ag,QlztL3cYwHs
+Predator|1987|🌴||_1wDBNHYDv8,XY6d4LGd8YM,Vo3FmkleTEQ
+RoboCop|1987|🦾||IqvRDhW-XVA,6tC_5mp3udE,3mYNl6GcCWQ
+Beetlejuice|1988|🪲||ickbVzajrk0,GuyNP-XyFHs,Kg40L0TwZ8g
+Batman (med Michael Keaton)|1989|🦇|Batman|dgC9Q0uhX70,Y7Bc69q9hXk,VRqa47-jv0M
+Edward Scissorhands|1990|✂️||TBHIO60whNw,7iTFYsmFV_Q,bQS8HgjQ8H8
+Thelma och Louise|1991|🚙|Thelma & Louise|2iBFmKlO4BY,-EAzqflFscI,R_Gt9FQbkhg
+Sister Act|1992|⛪||Irp6oe4Q1do,lCBjHkCK1Vw,UbenXOFomrA
+Speed|1994|🚌||8piqd2BWeGI,4Y6T7At_lTk,aRmhneo5A48
+Dum och dummare|1994|🛵|Dumb and Dumber|l13yPhimE3o,QXMkxujaq7Y,j18RMmxT78c
+The Mask|1994|🎭||LZl69yk5lEY,Qtl2fbiCjs0,Ic7rUX6pcmA
+Babe|1995|🐷||yuzXPzgBDvo,rkvmbFbqg9U,fPeRusCOfdg
+Apollo 13|1995|🚀||KtEIMC58sZo,B1KJ9XeZuxA,e3ZtOS4MCkk
+Mission: Impossible|1996|💣||Ohws8y572KE,L8Pbjh4EZRk,yOhb7u-MyAs
+Trainspotting|1996|🚉||8LuxOYIpu-I,nXU8YdPPORA,4abM6UYgo64
+Romeo + Juliet|1996|🔫||4VBsi0VxiLg,8VOAxzgq42A,MQNbf8aBPs4
+Good Will Hunting|1997|🧮||ReIJ1lbL-Q8,PaZVjZEFkRs,wlNPww88r5s
+Det femte elementet|1997|🧡|The Fifth Element|fQ9RqgcR24g,UbY8Dm1Z9y0,a6IgVOm5woY
+Truman Show|1998|📺|The Truman Show|dlnmQbPGuls,ezAsS01cDIs,nNNdPaEVPxw
+Lock, Stock and Two Smoking Barrels|1998|🃏||EP8uyxGUWaM,f1-RAxtWwJM,euvg394F0t4
+American Pie|1999|🥧||iUZ3Yxok6N8,Sithad108Og,Mcu-FbXEb8g
+10 Things I Hate About You|1999|📝||Ax8qnxP2TWY,yEmcEuS6xm4,h8waAEOdv6I
+American Beauty|1999|🥀||XCxzXblZyfQ,ID8Z5qYSyI4,B_Xcd1OcT2c
+Mumien|1999|🏺|The Mummy|fZE8jD6fiZg,f7oKxlaUBac,ZsDqiSP9aaQ
+Cast Away|2000|🏐||qGuOZPwLayY,K8L0m9HeXBE,yujs7vwlD9Q
+Gone in 60 Seconds|2000|🚗||ap5RqRzjS6g,eUgJr-NdP70,hh8uvTlmh0w
+Ocean's Eleven|2001|🎰||imm6OR605UI,mG0Xr7wcO8g,WIW8GC0q6Ho
+Donnie Darko|2001|🐰||bzLn8sYeM9o,qdKbNuhXWvQ,AOIPyZBySds
+Moulin Rouge!|2001|🎠||I0KzgOK-ob4,eD3lpfA93uk,TykIjPmU6rE
+Bridget Jones dagbok|2001|📓|Bridget Jones's Diary|xjlKnDWZYzc,XkbEzGw8pzo,7j-dAwSiEmw
+En prinsessas dagbok|2001|👸|The Princess Diaries|CzcGwB7qat8,G3jzLo31DTk,8GmVCvqhNAY
+Minority Report|2002|👁️||lG7DGMgfOb8,t5IjUOULhBk,3JNsNp2DVSE
+Catch Me If You Can|2002|✈️||s-7pyIxz8Qg,X4_Oxmql9m4,W36eyD4rDRk
+8 Mile|2002|🎤||axGVrfwm9L4,TRZXaEl9fPo,TU32Kf-oWks
+Elf|2003|🎅||a54yC1etmVc,gW9wRNqQ_P8,14o38xfHlXc
+School of Rock|2003|🎸||TExoc0MG4I4,5afGGGsxvEA,IwVc-Z2Ne1w
+Superhjältarna|2004|🦸|The Incredibles|-UaGUdNJdRQ,sJCjKQQOqT0,ixKqYNMqcnE
+Napoleon Dynamite|2004|🦙||W1IgJoRJ34Q,ZHDi_AnqwN4,WjBkjq1v4pc
+Mr. & Mrs. Smith|2005|💑||CZ0B22z22pI,Uer6GPt-0Zw,Lrs-Q8UOwLg
+Kalle och chokladfabriken (med Johnny Depp)|2005|🍫|Charlie and the Chocolate Factory|OFVGCUIXJls,tSqI6YFMBsE,p6JAQ2aoXm0
+Wedding Crashers|2005|💒||wKahFEgeRg8,GnD48PD84-8,TBtUizhDuOs
+Casino Royale|2006|🂡||36mnx8dBbGE,p7D4U5YsZlM,EGrvodgDV9M
+Borat|2006|👍||v4Mo43yDNB0,1MoCK1pegrY,xfSxNiMr2lw
+Little Miss Sunshine|2006|🚐||wvwVkllXT80,bQ7BZTMLImA,MY7e9KODzLw
+She's the Man|2006|⚽||jf67WlthWXk,j6kVHsp_qn8,1rpsQ4sWmvI
+Transformers|2007|🤖||CbX_SIz_9fk,2OxkkY1RjmQ,dxQxgAfNzyE
+Hairspray|2007|💇||SUoG7mqCixI,kkzcNF-jlWw,mq2oyxQ6qHk
+Juno|2007|🤰||K0SKf0K3bxg,5UsLypixn9o,hs9Ru9y_hgc
+Förtrollad|2007|👗|Enchanted|IJwUFq8uOr0,Z0qAE1WZPFc,moC6oA73wz0
+Step Brothers|2008|🛏️||ch5Pml3-rxM,CewglxElBK0,eOAADmmxDTo
+Taken|2008|📞||XK9zL0ze9O4,ZxKDnpiJaVc,FcIFvYF46qA
+Hannah Montana: Filmen|2009|🎤|Hannah Montana The Movie|uIYluH80idw,djHT-Jdcek0,BAa91FaquPA
+Coraline|2009|🔘||m9bOpeuvNwY,MZBDf37W3rM,P8lfdvXkhu0
+District 9|2009|👽||DyLUwOcR5pk,_BjWEn5yvmw,5zN3XtyrtUs
+Shutter Island|2010|🏝️||v8yrZSkKxTA,5iaYLCiq5RM,I-WDMCLj_ik
+Trassel|2010|💇‍♀️|Tangled|2f516ZLyC6U,ycoY201RTRo,DLpXhJZ804c
+Draktränaren|2010|🐉|How to Train Your Dragon|2AKsAxrhqgM,GfBHLVtbG6U,1huZhKwhIQc
+Black Swan|2010|🦢||5jaI1XOB-bs,B7nU1RCkrnQ,qxmqPl7VC18
+Easy A|2010|🅰️||KNbPnqyvItk,vYoJmtY48gI,2mrk0cmuuaI
+Bridesmaids|2011|👰||FNppLrmdyug,JgacDwgKiZg,3NckEZtz9rg
+Crazy, Stupid, Love|2011|💔||8iCwtxJejik,flvz5RMRx7E,HsltkTKw5Kg
+Modig|2012|🏹|Brave|6CKcqIahedc,TEHWDA_6e3M,7wbFKqaWMto
+Ted|2012|🧸||9fbo_pQvU7M,S3AVcCggRnU,R7DtRhCBJVY
+Pitch Perfect|2012|🎶||8dItOM6eYXY,X_bbBSYwlY8,5ya8pJBjFy8
+Röjar-Ralf|2012|🔨|Wreck-It Ralph|87E6N7ToCxs,vf4r5q8-aWo,IFIbQSjTopM
+The Great Gatsby|2013|🥂||nIewKn6EnAs,4w8lohkQtbY,xIGbuEoXI1c
+The Conjuring|2013|🕯️||ejMMn0t58Lc,k10ETZ41q5o,_FCaLiZtu9s
+Prisoners|2013|🔦||bpXfcTF6iVk,1kWeHtI63jc,2SupordEUpw
+Whiplash|2014|🥁||7d_jQycdQGo,Df1xkYYbYrY,jXKmuIedIyE
+Gone Girl|2014|🔎||2-_-1nJf8Vg,0VGD_jLyE9Y,tgm80EgFkqc
+Lego filmen|2014|🧱|The Lego Movie|layIMWcdgxg,HemVRZ_5nmw,YvBeB7BVV-s
+The Grand Budapest Hotel|2014|🏨||1Fg5iWmQjwk,zru-1DbbcsA,mXRztrOK47I
+Paddington|2014|🐻||W5tUEw4Nq4E,qFuzMlfZGWM,PTmx9bUI6Kk
+Minioner|2015|🟡|Minions|P9-FCC6I7u0,jc86EFjLFV4,Wfql_DoHRKc
+The Martian|2015|🥔||ej3ioOneTy8,Ue4PCI0NamI,ErkgC-8BfnE
+Jurassic World|2015|🦕||RFinNxS5KN4,aJJrkyHas78,vn9mMeWcgoM
+The Revenant|2015|🐻‍❄️||LoebZZ8K5N0,QRfj1VCg16Y,Wg72UQCJFEM
+Star Wars: The Force Awakens|2015|⚔️||sGbxmsDFVnE,gAUxw4umkdY,87jJ_GLJWs4
+Arrival|2016|🛸||tFMo3UJ4B4g,7W1m5ER3I1Y,r7oaJNLSr64
+Suicide Squad|2016|🃏||CmRih_VtVAs,WI3hecGO_04,5AwUdTIbA8I
+Logan|2017|🐺||Div0iP65aZo,RH3OxVFvTeg,XaE_9pfybL4
+Dunkirk|2017|🚢||F-eMt3SrfFU,T7O7BtBnsG4,XRtZUkAR2u4
+Baby Driver|2017|🎧||zTvJJnoWIPk,0x1NY5wFq5s,z2z857RSfhk
+Call Me by Your Name|2017|🍑||Z9AYPxH5NTM,3AMgliTBFKU,CwJWxAWYOhM
+A Star Is Born|2018|🌟||nSbzyEJ8X9E,ywkF1lj5wyI,wBKmnDL1s2U
+A Quiet Place|2018|🤫||WR7cc5t7tv8,rqEnM25BsNQ,p9wE8dyzEJE
+Crazy Rich Asians|2018|💍||ZQ-YX-5bAs0,14ZHRBfpeNg,16CNJNMTi1k
+Ready Player One|2018|🕹️||cSp1dM2Vj48,LiK2fhOY0nE,rjLVCpE3kuw
+Knives Out|2019|🔪||qGqiHJTsRkQ,qOg3AoRc4nI,sL-9Khv7wa4
+1917|2019|🎖️||YqNYrYUiMfg,gZjQROMAh_s,UcmZN0Mbl04
+Once Upon a Time in Hollywood|2019|🎬||ELeMaP8EPAA,Scf8nIJCvs4,4EksMw2W7y0
+Tenet|2020|⏳||LdOM0x0XDMo,L3pk_TBkihU,AZGcmvrTX9M
+Soul|2020|🎷||xOsLIiBStEs,Gs--6c7Hn_A,4TojlZYqPUo
+Cruella|2021|🖤||gmRKv7n2If8,jpZrVxvG3mk,rv3GJrbvYUs
+Don't Look Up|2021|☄️||RbIxYm3mKzI,SL9aJcqrtnw,Qv2Ag6MTmro
+Luca|2021|🍝||mYfJxlgR2jw,YdAIBlPVe9s,0hgHY9k-44U
+The Batman|2022|🦇||mqqft2x_Aa4,EHM68-f-XW0,u34gHaRiBIU
+Elvis|2022|🕺||wBDLRvjHVOY,Gp2BNHwbwvI,KIsojttVj4o
+Smile|2022|🙂||BcDK7lkzzsU,-8d987Wtkxs,IHS99AeecB8
+M3GAN|2022|🪆||BRb4U99OU80,OoDHM_A1axc,VWH9ZSAGb1U
+Super Mario Bros. Filmen|2023|🍄|The Super Mario Bros. Movie|TnGl01FkMMo,RjNcTBXTk4I,yPpazvJrHm0
+Saltburn|2023|🛁||lALMdJf6UUE,fNYepvUtYGA,DjKStHrKulY
+Wonka|2023|🍬||otNh9bTjXWg,wYmtRhKvmVE,v3mEThrA_W8
+Dune: Part Two|2024|🏜️||Way9Dexny3w,_YUzQa_1RCE,poWiludgQCw
+Deadpool & Wolverine|2024|⚔️||73_1biulkYk,Idh8n5XuYIA,gSkiQiqAsE0
+Gladiator II|2024|🏟️||4rgYUipGJNo,Ts0N8swyWFI,TQwSz88ITAE
+Vaiana 2|2024|🌊|Moana 2|hDZ7y8RP5HE,n7f6hlKsxxo,qkgkUCqEum4`;
 export const FILMS=F.split('\n').map(l=>{const[t,y,e,q,v]=l.split('|');return{t,a:'',y:+y,e,q:q||t,v:(v||'').split(',').filter(Boolean)}});
