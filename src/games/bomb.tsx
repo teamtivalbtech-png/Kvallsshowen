@@ -80,7 +80,7 @@ export class Bomb{
     if(this.läge==='start'){if(this.lt>3&&!this.sista){this.sista='3';snd.fx('klick',1,.8)}if(this.lt>3.2){this.läge='spel';this.lt=0;this.säg('Kör!','',900);snd.fx('gong',.7,1.4);if(!this.runda)ropa(ROP.bombstart);this.api.refresh()}return}
     if(this.läge==='slut')return;const n=Math.max(1,Math.ceil(dt/.034)),h=dt/n;for(let i=0;i<n;i++)this.steg(h)}
   steg(dt:number){this.t+=dt;for(const s of this.ps){(s as any).px=s.x;(s as any).py=s.y}
-    this.sen=this.sen.filter(s=>{s[0]-=dt;if(s[0]<=0){s[1]();return false}return true});
+    {const L=this.sen;this.sen=[];for(const q of L){q[0]-=dt;if(q[0]<=0)q[1]();else this.sen.push(q)}}
     this.miljö(dt);
     for(const s of this.ps){s.odod-=dt;s.yr-=dt;if(!s.lever){s.kd-=dt;const[, ,d]=this.kant(s.vag);const v=d[1]?s.ix*d[1]:s.iy*-d[0];if(Math.abs(v)>.25)s.vag+=v*6.5*dt;s.gar=Math.abs(v)>.25;continue}
       if(s.ft>0){s.ft-=dt;if(s.ft<=0){s.forb='';this.api.refresh()}else if(s.forb==='mag'&&R()<dt*3)this.lägg(s,undefined,undefined,true)}

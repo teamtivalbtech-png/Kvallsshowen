@@ -8,7 +8,7 @@ function Bygg({p,send}:any){const paus=p.läge==='paus';const[v,setV]=useState('
   const nu=Date.now(),fig:Record<number,string>={};for(const k in p.f||{})fig[p.f[k]]=k;
   const vis=(c:number)=>{const n=nytt.current.get(c);if(n){if(nu-n.t<1200&&!'KRQb'.includes(n.v))return n.v;if(nu-n.t>=1200)nytt.current.delete(c)}return fig[c]||p.r[c]};
   const celler=[];for(let y=RAD-1;y>=0;y--)for(let x=0;x<KOL;x++){const c=ruta(x,y),k=vis(c);celler.push(<i key={c} className={'bc b-'+(k==='='?'b':k==='.'?'0':k)+(k==='b'?' b1':k==='='?(p.r[c-1]==='b'?' b2':' b3'):'')}>{k==='K'?'👑':k==='R'||k==='Q'?'🛡️':k==='x'?'🧨':''}</i>)}
-  const V=paus?['t','s','i','g','b','a']:['t','s','i','g','b','a','x'];
+  const V=paus?['t','s','i','g','b','a','h','l','m']:['t','s','i','g','b','a','h','l','m','x'];
   return <div className="sbygg" style={{'--c':p.färg} as any}>
     <div className="sbh"><b>{p.lag}</b><span className={p.peng<5?'låg':''}>🪙 {p.peng}<small> av {p.max}</small></span></div><div className="sbar"><i style={{width:`${Math.max(0,p.peng/p.max*100)}%`}}/></div>
     <div className={'srut s'+p.sida} ref={box} onPointerDown={e=>{e.preventDefault();try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}drag.current=new Set();måla(cell(e))}} onPointerMove={e=>{if(drag.current&&!'KRQ'.includes(v))måla(cell(e))}} onPointerUp={()=>{drag.current=null;töm()}} onPointerCancel={()=>{drag.current=null;töm()}}>{celler}</div>
