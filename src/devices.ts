@@ -1,9 +1,10 @@
 // iPhone (Safari) och Android (Chrome/Samsung Internet): alla sensorer måste startas från ett tryck.
 export const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 export function buzz(ms:number|number[]=15){try{navigator.vibrate?.(ms)}catch{}} // Safari saknar vibration, tyst reserv
-let lock:any=null;
-export async function keepAwake(){try{lock=await (navigator as any).wakeLock?.request('screen');}catch{}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepAwake()});
+let lock:any=null,film:HTMLVideoElement|null=null;
+/** Skärmen ska aldrig slockna mitt i ett spel. Kan telefonen inte lova det spelas en osynlig, tyst film i stället. */
+export async function keepAwake(){if(lock&&!lock.released)return;try{const w=(navigator as any).wakeLock;if(w){lock=await w.request('screen');lock.addEventListener?.('release',()=>{lock=null});return}}catch{}if(/KvallsshowenTV/.test(navigator.userAgent)||!('ontouchstart' in window))return;try{if(!film){film=document.createElement('video');film.src='/vaken.mp4';film.loop=true;film.muted=true;film.playsInline=true;film.setAttribute('playsinline','');film.style.cssText='position:fixed;width:1px;height:1px;opacity:.01;left:0;top:0;pointer-events:none';document.body.append(film)}if(film.paused)await film.play()}catch{}}
+if(typeof document!=='undefined'){document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepAwake()});document.addEventListener('pointerdown',()=>{keepAwake()},{passive:true})}
 export const tilt={gamma:0,beta:0,alpha:0,ok:false};
 export const motion={shake:0};
 let lastA=0;

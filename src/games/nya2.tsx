@@ -181,25 +181,33 @@ function RattTv({g,show}:any){const A=nameOf(show,g.ank?.id)||g.ank,K=nameOf(sho
   {pr&&<div className="rprot" key={g.pro.n}><b>PROTEST!</b><span><Av p={pr}/> {pr.name}</span></div>}</div>}
 
 // — Heads Up —
-const PSEC=50;
+const PSEC=60;
 class Pann{
-  step='val';i=-1;ord:any[]=[];val:string[]=[];kat='';w:string[]=[];n=0;log:any[]=[];lastT=0;sc:any={};
+  step='val';i=-1;ord:any[]=[];val:string[]=[];kat='';word='';n=0;log:any[]=[];lastT=0;sc:any={};domare='';
   constructor(public api:any){}
   start(){this.api.music('lobby');this.ord=shuffle(human(this.api)).slice(0,8);if(!this.ord.length)return this.api.end();this.next()}
   get h(){return this.ord[this.i]}
-  next(){this.i++;if(this.i>=this.ord.length)return this.api.end();if(!this.api.online().some((p:any)=>p.id===this.h.id))return this.next();this.val=take(this.api,'pann',Object.keys(PANN),3);this.log=[];this.n=0;this.step='val';this.api.countdown(15000,()=>this.pick(this.val[0]));this.api.refresh()}
-  pick(k:string){if(this.step!=='val'||!this.val.includes(k))return;this.kat=k;this.w=take(this.api,'pann-'+k,PANN[k],Math.min(28,PANN[k].length));this.step='redo';this.api.countdown(7000,()=>{this.step='go';this.lastT=Date.now();this.api.sfx('whistle');this.api.countdown(PSEC*1000,()=>this.stop());this.api.refresh()});this.api.refresh()}
-  stop(){if(this.step!=='go')return;this.step='visa';this.api.stopCountdown();this.api.sfx('siren');const r=this.log.filter(x=>x.ok).length;this.sc[this.h.id]=r;this.api.award(this.h.id,r*150);for(const p of this.api.online())if(p.id!==this.h.id)this.api.award(p.id,r*30);this.api.after(7500,()=>this.next());this.api.refresh()}
-  onLeave(p:string){if(p===this.h?.id&&this.step!=='visa'){this.api.stopCountdown();if(this.step==='go')this.stop();else this.next()}}
-  onInput(p:string,d:any){const a=d?.a;if(this.step==='val'&&p===this.h.id)return this.pick(a);if(this.step!=='go'||typeof a!=='string')return;const m=/^(ok|pass)(\d+)$/.exec(a);if(!m||+m[2]!==this.n||Date.now()-this.lastT<450)return;this.lastT=Date.now();const ok=m[1]==='ok';this.log.push({w:this.w[this.n],ok});this.api.sfx(ok?'correct':'swoosh');this.n++;if(this.n>=this.w.length)return this.stop();this.api.refresh()}
-  phone(p:string){const me=p===this.h?.id,k=this.i;if(this.step==='val')return me?{k:'choice',key:'v'+k,prompt:'Din tur! Välj kategori',opts:this.val.map(o=>({id:o,label:o}))}:{k:'wait',key:'v'+k,msg:`${this.h?.name} väljer kategori`,big:'🤔'};
-    if(this.step==='visa')return{k:'wait',key:'s'+k,msg:`${plural(this.log.filter(x=>x.ok).length,'rätt','rätt')}!`,sub:me?'Ge telefonen till ingen, det är nästa persons tur':`+${this.log.filter(x=>x.ok).length*30} till dig`,big:'🎉'};
-    if(me)return{k:'panna',key:'p'+k,st:this.step,word:this.w[this.n],n:this.n};
-    if(this.step==='redo')return{k:'wait',key:'r'+k,msg:'Gör er redo att förklara',sub:`${this.kat}. Säg aldrig själva ordet!`,big:'🗣️'};
-    const bot=this.api.players().find((x:any)=>x.id===p)?.bot;if(bot)return{k:'wait',key:'b',msg:'Hejar',big:'🤖'};return{k:'actions',key:'w'+k+'-'+this.n,title:this.w[this.n],body:`Förklara för ${this.h.name} utan att säga ordet.`,btns:[{id:'ok'+this.n,label:'✅ Rätt'},{id:'pass'+this.n,label:'⏭ Pass'}]}}
+  next(){this.i++;if(this.i>=this.ord.length)return this.api.end();if(!this.api.online().some((p:any)=>p.id===this.h.id))return this.next();const K=Object.keys(PANN).filter(k=>k!=='🎲 Blandat');this.val=[...take(this.api,'pann',K,3),'🎲 Blandat'];this.log=[];this.n=0;this.step='val';this.välj();this.api.countdown(20000,()=>this.pick(this.val[3]));this.api.refresh()}
+  /** En av de andra trycker rätt eller pass. Den med telefonen i pannan trycker aldrig. */
+  välj(){const l=human(this.api).filter((p:any)=>p.id!==this.h?.id);if(!l.some((p:any)=>p.id===this.domare)||this.step==='val')this.domare=l.length?l[this.i%l.length].id:''}
+  /** Ett ord i taget, så att inga ord räknas som använda i onödan. */
+  ord1(){this.word=take(this.api,'pann2-'+this.kat,PANN[this.kat],1)[0]}
+  pick(k:string){if(this.step!=='val'||!this.val.includes(k))return;this.kat=k;this.ord1();this.step='redo';this.api.countdown(8000,()=>{this.step='go';this.lastT=Date.now();this.api.sfx('whistle');this.api.countdown(PSEC*1000,()=>this.stop());this.api.refresh()});this.api.refresh()}
+  rätt(){return this.log.filter(x=>x.ok).length}
+  stop(){if(this.step!=='go')return;this.step='visa';this.api.stopCountdown();this.api.sfx('siren');const r=this.rätt();this.sc[this.h.id]=r;this.api.award(this.h.id,r*150);for(const p of this.api.online())if(p.id!==this.h.id)this.api.award(p.id,r*30);this.api.after(8500,()=>this.next());this.api.refresh()}
+  onLeave(p:string){if(p===this.h?.id&&this.step!=='visa'){this.api.stopCountdown();if(this.step==='go')this.stop();else this.next()}else if(p===this.domare){this.välj();this.api.refresh()}}
+  onInput(p:string,d:any){const a=d?.a;if(this.step==='val'&&p===this.h.id)return this.pick(a);if(this.step!=='go'||typeof a!=='string'||p!==this.domare)return;if(a==='undo'){const l=this.log.pop();if(!l)return;this.n++;this.word=l.w;this.lastT=Date.now();this.api.sfx('tick');return this.api.refresh()}const m=/^(ok|pass)(\d+)$/.exec(a);if(!m||+m[2]!==this.n||Date.now()-this.lastT<600)return;this.lastT=Date.now();const ok=m[1]==='ok';this.log.push({w:this.word,ok});this.api.sfx(ok?'correct':'swoosh');this.n++;this.ord1();this.api.refresh()}
+  namn(id:string){return this.api.players().find((x:any)=>x.id===id)?.name||'Någon'}
+  phone(p:string){const me=p===this.h?.id,k=this.i;if(this.step==='val')return me?{k:'choice',key:'v'+k,prompt:'Din tur! Välj kategori',opts:this.val.map(o=>({id:o,label:o}))}:{k:'wait',key:'v'+k,msg:`${this.h?.name} väljer kategori`,sub:p===this.domare?'Du trycker rätt eller pass den här gången':undefined,big:'🤔'};
+    if(this.step==='visa')return{k:'wait',key:'s'+k,msg:`${plural(this.rätt(),'rätt','rätt')}!`,sub:me?'Snart är det nästa persons tur':`+${this.rätt()*30} till dig`,big:'🎉'};
+    if(me)return{k:'panna',key:'p'+k,st:this.step,word:this.word,n:this.n,r:this.rätt(),sist:this.log.length?(this.log[this.log.length-1].ok?'ok':'pass'):''};
+    if(this.step==='redo')return{k:'wait',key:'r'+k,msg:p===this.domare?'Du är domare':'Gör er redo att förklara',sub:p===this.domare?`Du trycker när ${this.h.name} säger rätt ord.`:`${this.kat}. Säg aldrig själva ordet!`,big:p===this.domare?'🧑‍⚖️':'🗣️'};
+    const bot=this.api.players().find((x:any)=>x.id===p)?.bot;if(bot)return{k:'wait',key:'b',msg:'Hejar',big:'🤖'};
+    if(p===this.domare)return{k:'dom',key:'d'+k,n:this.n,word:this.word,sub:`Tryck när ${this.h.name} säger rätt ord. Förklara gärna du med!`,r:this.rätt(),kan:this.log.length>0};
+    return{k:'dom',key:'e'+k,n:this.n,word:this.word,sub:`Förklara för ${this.h.name} utan att säga ordet. ${this.namn(this.domare)} trycker.`,r:this.rätt(),bara:1}}
 }
 const PannTv=({g,show}:any)=>{const p=nameOf(show,g.h?.id)||g.h;if(!p)return null;const r=g.log.filter((x:any)=>x.ok).length;return <Stage kicker={`Heads Up ${g.i+1}/${g.ord.length}${g.kat&&g.step!=='val'?' · '+g.kat:''}`} title={g.step==='val'?`${p.name} väljer kategori`:g.step==='redo'?`${p.name}, sätt telefonen i pannan!`:g.step==='go'?`Hjälp ${p.name}!`:`${p.name} klarade ${r}!`}>
-  <div className={'pann '+g.step}><div className="phead"><Av p={p}/>{g.step!=='val'&&<i>{g.step==='go'?'?':g.step==='redo'?'📱':'🎉'}</i>}</div>{g.step==='val'&&<div className="pval">{g.val.map((v:string)=><span key={v}>{v}</span>)}</div>}{g.step==='go'&&<div className="bignum" key={r}>{r}</div>}{(g.step==='go'||g.step==='visa')&&<div className="plog">{(g.step==='go'?g.log.slice(-6):g.log).map((x:any,i:number)=><span key={x.w} className={x.ok?'ok':'no'} style={g.step==='visa'?{animationDelay:i*.09+'s'}:undefined}>{x.ok?'✓':'✗'} {x.w}</span>)}</div>}</div>{g.step==='go'&&<p className="lead">Förklara ordet som står i {p.name}s panna. Säg det inte!</p>}{g.step==='redo'&&<p className="lead">Alla andra ser ordet på sin telefon.</p>}</Stage>};
+  <div className={'pann '+g.step}><div className="phead"><Av p={p}/>{g.step!=='val'&&<i>{g.step==='go'?'?':g.step==='redo'?'📱':'🎉'}</i>}</div>{g.step==='val'&&<div className="pval">{g.val.map((v:string)=><span key={v}>{v}</span>)}</div>}{g.step==='go'&&<div className="bignum" key={r}>{r}</div>}{(g.step==='go'||g.step==='visa')&&<div className="plog">{(g.step==='go'?g.log.slice(-6):g.log).map((x:any,i:number)=><span key={x.w} className={x.ok?'ok':'no'} style={g.step==='visa'?{animationDelay:i*.09+'s'}:undefined}>{x.ok?'✓':'✗'} {x.w}</span>)}</div>}</div>{g.step==='go'&&<p className="lead">Förklara ordet som står i {p.name}s panna. Säg det inte!</p>}{g.step==='redo'&&<p className="lead">Alla andra ser ordet på sin telefon. {nameOf(show,g.domare)?.name||'En kompis'} trycker rätt eller pass.</p>}</Stage>};
 
 export const NYA2G=[
 {id:'storm',title:'Hela havet stormar',tag:'Musiken tystnar, sätt dig!',how:'Lyssna på musiken. När den tystnar trycker du så fort du kan för att få en stol. Den som är sist åker ut.',cat:'Musik',icon:'🪑',mins:4,min:3,ny:true,förbered:()=>{import('../tre/storm3d').catch(()=>{});snd.laddaEff()},make:(a:any)=>new Storm(a),Tv:StormTv},
@@ -208,5 +216,5 @@ export const NYA2G=[
 {id:'rita',title:'Rita perfekt',tag:'Ett drag, hundra procent',how:'Rita formen i ett enda drag. Datorn mäter hur likt det blev. Kan du rita Sverige?',cat:'Party',icon:'✍️',mins:4,ny:true,make:(a:any)=>new Rita(a),Tv:RitaTv},
 {id:'tolk',title:'Emojitolken',tag:'Säg det med emojis',how:'Du får något hemligt och ska förklara det med emojis. De andra gissar vad du menar.',cat:'Party',icon:'🤔',mins:5,min:3,ny:true,make:(a:any)=>new Tolk(a),Tv:TolkTv},
 {id:'ratt',title:'Rättegången',tag:'Skyldig eller oskyldig?',how:'En spelare är åtalad för ett löjligt brott. Åklagaren och den åtalade håller varsitt tal. Juryn dömer.',cat:'Party',icon:'⚖️',mins:9,min:3,humans:2,ny:true,make:(a:any)=>new Ratt(a),Tv:RattTv},
-{id:'pann',title:'Heads Up',tag:'Telefonen i pannan',how:'Sätt telefonen i pannan. De andra förklarar ordet som står på den, och du gissar så många du hinner.',cat:'Party',icon:'📱',mins:7,min:2,humans:2,ny:true,needs:'tilt',make:(a:any)=>new Pann(a),Tv:PannTv},
+{id:'pann',title:'Heads Up',tag:'Telefonen i pannan',how:'Sätt telefonen i pannan. De andra förklarar ordet som står på den, och du gissar så många du hinner.',cat:'Party',icon:'📱',mins:7,min:2,humans:2,ny:true,make:(a:any)=>new Pann(a),Tv:PannTv},
 ];

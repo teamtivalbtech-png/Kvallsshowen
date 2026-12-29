@@ -54,7 +54,7 @@ const SpyTv=({g,show}:any)=>{const s=nameOf(show,g.spy);return <Stage kicker={`S
 const MCOL=[{name:'Lag Guld',color:'#ffc23d'},{name:'Lag Korall',color:'#ff5d5d'},{name:'Lag Is',color:'#4fd1ff'},{name:'Lag Lime',color:'#a6e84a'}];
 const MSECS=[30,45,60,90,120],MROUNDS=[1,2,3,4];
 /** Charader. Spelledaren väljer tid per tur, antal rundor och lag. Den som mimar eller någon i laget trycker Rätt. */
-class Mime{set=true;secs=60;rounds=1;n=2;teams:any[]=[];turns:any[]=[];idx=0;word='';wi=0;cur:any=null;w=0;ready=true;log:any[]=[];paus=false;slut=false;vinn:any[]=[];constructor(public api:any){}
+class Mime{set=true;secs=60;rounds=1;n=2;teams:any[]=[];turns:any[]=[];idx=0;word='';wi=0;cur:any=null;w=0;ready=true;log:any[]=[];paus=false;slut=false;vinn:any[]=[];lastT=0;constructor(public api:any){}
  start(){this.api.music('action');const t=this.api.teams();if(t.length>1){this.teams=t.map((x:any,i:number)=>({id:i,name:x.name||MCOL[i%4].name,color:x.color||MCOL[i%4].color,members:x.members.map((m:any)=>m.id),w:0}));this.n=this.teams.length}else this.deal(2);
   const h=this.api.host();if(!h||!this.api.online().some((m:any)=>m.id===h&&!m.bot))return this.begin();this.api.refresh()}
  humans(){return this.api.online().filter((m:any)=>!m.bot)}
@@ -71,7 +71,12 @@ class Mime{set=true;secs=60;rounds=1;n=2;teams:any[]=[];turns:any[]=[];idx=0;wor
  /** Visar vilka ord laget klarade innan nästa person mimar. */
  efter(){this.paus=true;this.api.stopCountdown();this.api.sfx('siren');this.api.refresh();this.api.after(5500,()=>{this.paus=false;this.idx++;this.next()})}
  final(){this.slut=true;const m=Math.max(...this.teams.map((t:any)=>t.w));this.vinn=m>0?this.teams.filter((t:any)=>t.w===m):[];for(const t of this.vinn)t.members.forEach((id:string)=>this.api.award(id,500));this.api.sfx('fanfare');this.api.refresh();this.api.after(6500,()=>this.api.end())}
- next(){this.log=[];if(this.idx>=this.turns.length)return this.final();this.cur=this.turns[this.idx];this.w=0;this.pick();this.ready=true;this.api.stopCountdown();this.api.refresh()}
+ next(){this.log=[];if(this.idx>=this.turns.length)return this.final();const c=this.turns[this.idx],på=(id:string)=>this.humans().find((m:any)=>m.id===id);
+  // Har den som skulle mima lämnat tar en lagkamrat över. Finns ingen kvar i laget går turen vidare.
+  if(!på(c.m.id)){const e=c.t.members.map(på).filter(Boolean)[0];if(!e){this.idx++;return this.next()}this.turns[this.idx]={...c,m:e}}this.cur=this.turns[this.idx];this.w=0;this.pick();this.ready=true;this.api.stopCountdown();this.api.refresh()}
+ onLeave(p:string){if(this.set||this.slut||this.paus||!this.cur)return;if(p===this.cur.m.id){if(this.ready)this.next();else this.efter()}else this.api.refresh()}
+ /** En i laget trycker rätt eller pass, aldrig den som mimar. Finns ingen annan i laget gör en motståndare det, och då syns ordet. */
+ dom(){const c=this.cur;if(!c)return'';const hs=this.humans(),lag=hs.filter((m:any)=>c.t.members.includes(m.id)&&m.id!==c.m.id),l=lag.length?lag:hs.filter((m:any)=>m.id!==c.m.id);return l.length?l[this.idx%l.length].id:c.m.id}
  pick(){this.word=MIME[this.api.used('mime',1,MIME.length)[0]];this.wi++}
  onInput(p:string,d:any){
   if(this.set){if(p!==this.api.host())return;const a=d?.a;
@@ -84,14 +89,19 @@ class Mime{set=true;secs=60;rounds=1;n=2;teams:any[]=[];turns:any[]=[];idx=0;wor
   const c=this.cur;if(!c)return;const mime=p===c.m.id,mate=c.t.members.includes(p);
   if(mime&&this.ready&&d.a==='go'){this.ready=false;this.api.countdown(this.secs*1000,()=>this.efter());return this.api.refresh()}
   if(this.ready||this.paus||this.slut)return;
-  // Rätt räknas en gång per ord, oavsett om det är den som mimar eller någon i laget som trycker.
-  if(d.a==='ok'+this.wi&&(mime||mate)){this.w++;c.t.w++;this.log.push({w:this.word,ok:true});this.api.sfx('correct');c.t.members.forEach((m:any)=>this.api.award(m,400));this.pick();return this.api.refresh()}
-  if(d.a==='pass'&&mime){this.log.push({w:this.word,ok:false});this.pick();this.api.refresh()}}
+  // Bara en person trycker, en gång per ord, och aldrig den som mimar.
+  if(p!==this.dom())return;const n=Date.now();
+  if(d.a==='undo'){const l=this.log.pop();if(!l)return;if(l.ok){this.w--;c.t.w--;c.t.members.forEach((m:any)=>this.api.award(m,-400))}this.word=l.w;this.wi++;this.lastT=n;this.api.sfx('tick');return this.api.refresh()}
+  if(n-this.lastT<700)return;
+  if(d.a==='ok'+this.wi){this.lastT=n;this.w++;c.t.w++;this.log.push({w:this.word,ok:true});this.api.sfx('correct');c.t.members.forEach((m:any)=>this.api.award(m,400));this.pick();return this.api.refresh()}
+  if(d.a==='pass'+this.wi){this.lastT=n;this.log.push({w:this.word,ok:false});this.api.sfx('swoosh');this.pick();this.api.refresh()}}
  phone(p:string){if(this.set){if(p!==this.api.host())return{k:'wait',msg:'Spelledaren ställer in tid, rundor och lag',big:'🎭'};const pl=this.api.players();
    return{k:'mimeset',key:'set',n:this.n,max:this.maxTeams(),secs:this.secs,rounds:this.rounds,teams:this.teams.map((t:any)=>({id:t.id,name:t.name,color:t.color,members:t.members.map((id:string)=>{const m=pl.find((x:any)=>x.id===id);return{id,name:(m?.bot?'🤖 ':'')+(m?.name||'?')}})}))}}
   if(this.slut){const v=this.vinn.some((t:any)=>t.members.includes(p));return{k:'wait',key:'slut',msg:v?'Ert lag vann!':'Bra kämpat',big:v?'🏆':'👏'}}if(this.paus)return{k:'wait',key:'p'+this.idx,msg:`${this.w} rätt!`,sub:`${this.cur.m.name} mimade för ${this.cur.t.name}`,big:'👏'};
-  const c=this.cur,me=p===c?.m.id;if(me)return this.ready?{k:'actions',key:'rd'+this.idx,title:'Din tur att mima',body:`Du har ${this.secs} sekunder. Visa inte ordet för någon.`,btns:[{id:'go',label:'Starta'}]}:{k:'actions',key:'w'+this.wi,title:this.word,body:'Mima utan ljud. Tryck Rätt när ditt lag säger ordet.',btns:[{id:'ok'+this.wi,label:'Rätt'},{id:'pass',label:'Pass'}]};
-  if(c?.t.members.includes(p))return this.ready?{k:'wait',msg:`${c.m.name} mimar snart. Gissa högt!`,big:'🎭'}:{k:'actions',key:'g'+this.wi,title:'Gissa högt!',body:`Tryck när ${c.m.name} säger att ni har rätt.`,btns:[{id:'ok'+this.wi,label:'✅ Rätt!'}]};
+  const c=this.cur,me=p===c?.m.id,D=this.dom(),dm=this.api.players().find((x:any)=>x.id===D),mitt=c?.t.members.includes(p);if(me&&this.ready)return{k:'actions',key:'rd'+this.idx,title:'Din tur att mima',body:`Du har ${this.secs} sekunder. Visa inte ordet för någon.${D!==p?` ${dm?.name} trycker rätt eller pass.`:''}`,btns:[{id:'go',label:'Starta'}]};
+  if(!this.ready&&p===D)return{k:'dom',key:'d'+this.idx,n:this.wi,word:me||!mitt?this.word:'',sub:me?'Mima utan ljud. Tryck rätt när ditt lag säger ordet.':mitt?`Tryck rätt när ${c.m.name} nickar. Vill ${c.m.name} hoppa över trycker du pass.`:`Du är domare. Tryck när ${c.t.name} säger ordet.`,r:this.w,kan:this.log.length>0};
+  if(me)return{k:'dom',key:'m'+this.idx,n:this.wi,word:this.word,sub:`Mima utan ljud. ${dm?.name} trycker rätt eller pass.`,r:this.w,bara:1};
+  if(mitt)return this.ready?{k:'wait',key:'v'+this.idx,msg:`${c.m.name} mimar snart. Gissa högt!`,sub:p===D?'Du trycker rätt eller pass den här gången':undefined,big:p===D?'🧑‍⚖️':'🎭'}:{k:'wait',key:'g'+this.idx,msg:'Gissa högt!',sub:`${dm?.name} trycker när ni har rätt`,big:'🗣️'};
   return{k:'wait',msg:'Tyst, motståndare',big:'🤫'}}}
 const MimeTv=({g}:any)=>{const pl=g.api.players();const nm=(id:string)=>pl.find((x:any)=>x.id===id);
  if(g.set)return <Stage kicker="Charader" title="Spelledaren ställer in spelet"><div className="mteams">{g.teams.map((t:any)=><div key={t.id} className="mteam" style={{borderColor:t.color}}><b style={{color:t.color}}>{t.name}</b><div>{t.members.map((id:string)=>{const m=nm(id);return <span key={id}>{m?.avatar} {m?.name}</span>})}</div></div>)}</div><p className="sub">{g.secs} sekunder per tur · {g.rounds} {g.rounds===1?'runda':'rundor'}</p></Stage>;
